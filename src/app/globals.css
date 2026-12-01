@@ -269,6 +269,8 @@
   overflow: hidden;
   contain: strict;
 }
+@keyframes ambient-in { from { opacity: 0; } to { opacity: 1; } }
+.ambient-in { animation: ambient-in 1.5s ease-out both; }
 .ambient .orb {
   position: absolute;
   border-radius: 9999px;
@@ -702,4 +704,15 @@
 
 @media print {
   .ambient, .no-print { display: none !important; }
+}
+
+/* Mientras se diseña en «Diseña tu web» se ocultan los botones flotantes: taparían los controles del editor. */
+html[data-builder-editing] .builder-float { display: none; }
+
+/* Mapas: con las teselas claras por defecto (OpenStreetMap), versión oscura con un filtro (los marcadores no se filtran). */
+.map-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.55);
+}
+.map-dark .leaflet-container {
+  background: #0b0f17;
 }

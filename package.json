@@ -5,17 +5,26 @@
   "engines": {
     "node": ">=20.9.0"
   },
-  "description": "LOCALIS AI - Webs con IA autónoma Stella y GPS integrado para PYMEs",
+  "description": "LOCALIS AI - Diseño web para negocios y autónomos de Zaragoza y Aragón",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "check": "node scripts/check-market-data.mjs && npm run lint && tsc --noEmit && next build",
+    "check": "node scripts/check-market-data.mjs && npm test && npm run lint && tsc --noEmit && next build",
     "assets:google": "node scripts/google-business-assets.mjs",
     "assets:icons": "node scripts/generate-icons.mjs",
     "lint": "eslint . --max-warnings=0",
-    "market:check": "node scripts/check-market-data.mjs"
+    "market:check": "node scripts/check-market-data.mjs",
+    "test": "tsx --test tests/*.test.ts",
+    "stella:smoke": "node scripts/stella-smoke.mjs",
+    "test:e2e": "npm run test:e2e:stella && npm run test:e2e:builder && npm run test:e2e:audit && npm run test:e2e:producto && npm run test:e2e:seo && npm run test:e2e:reparto",
+    "test:e2e:stella": "node scripts/e2e/stella-e2e.mjs",
+    "test:e2e:builder": "node scripts/e2e/builder-e2e.mjs",
+    "test:e2e:audit": "node scripts/e2e/audit-e2e.mjs",
+    "test:e2e:producto": "node scripts/e2e/producto-e2e.mjs",
+    "test:e2e:seo": "node scripts/e2e/seo-e2e.mjs",
+    "test:e2e:reparto": "node scripts/e2e/reparto-e2e.mjs"
   },
   "repository": {
     "type": "git",
@@ -30,17 +39,19 @@
   },
   "homepage": "https://github.com/migueljosa7-svg/LOCALIS-AI#readme",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.12.0",
     "clsx": "^2.1.1",
     "framer-motion": "^14.0.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.54.0",
-    "next": "^15.5.27",
+    "next": "^15.5.29",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-leaflet": "^5.0.0",
     "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.0",
     "@eslint/eslintrc": "^3.3.1",
     "@types/leaflet": "^1.9.22",
     "@types/node": "^20.19.43",
@@ -48,11 +59,12 @@
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.6.1",
     "eslint": "^9.39.1",
-    "eslint-config-next": "^15.5.27",
+    "eslint-config-next": "^15.5.29",
     "playwright-core": "^1.49.1",
     "postcss": "^8.5.29",
     "sharp": "^0.35.5",
     "tailwindcss": "^3.4.19",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   }
 }
