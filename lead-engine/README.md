@@ -10,7 +10,7 @@ No envía mensajes a nadie: el contacto comercial siempre lo aprueba y lo hace u
 3. **Revisa tú cada fila**: abre `source_url` y la web. Si algo no se puede comprobar, márcalo `hipotesis` o borra la fila.
 4. Simula: `node scripts/import-opportunities.mjs lead-engine/investigacion-AAAA-MM-DD.csv`
 5. Si no hay errores, importa: añade `--apply` (requiere `.env.local` con las claves de Supabase).
-6. En `/admin`, trabaja las de prioridad **alta**: prepara la auditoría y la propuesta (plantillas abajo).
+6. En `/admin`, trabaja las de prioridad **alta**: prepara el análisis y la propuesta (plantillas abajo).
 
 ## Columnas
 
@@ -24,7 +24,7 @@ No envía mensajes a nadie: el contacto comercial siempre lo aprueba y lo hace u
 | problem | sí | Un problema concreto (p. ej. «la web no se adapta al móvil») |
 | evidence | sí | Lo que se ha visto exactamente (p. ej. «texto cortado en móvil, captura del 23/11») |
 | evidence_type | sí | `hecho` (comprobado) o `hipotesis` (probable, sin comprobar) |
-| recommended_service | sí | `Web Captación Local` o `Web Captación Pro` (solo servicios que entregamos hoy) |
+| recommended_service | sí | `Web Esencial LOCALIS` o `Web Pro` (solo servicios que entregamos hoy) |
 | next_step | no | Siguiente acción propuesta |
 | researched_at | no | AAAA-MM-DD (por defecto, hoy) |
 | mobile_ok, https, has_contact_cta | no | `si` / `no` / vacío si no se sabe |
@@ -59,16 +59,16 @@ Reglas obligatorias:
 - source_url debe ser una URL pública donde se vea el negocio.
 - evidence_type = "hecho" solo si lo has comprobado en la fuente; si no, "hipotesis".
 - No incluyas datos personales (nombres de empleados, móviles particulares, emails personales).
-- recommended_service solo puede ser "Web Captación Local" o "Web Captación Pro".
+- recommended_service solo puede ser "Web Esencial LOCALIS" o "Web Pro".
 - researched_at = fecha de hoy en formato AAAA-MM-DD.
 Devuelve solo el CSV, sin explicaciones.
 ```
 
-## Plantilla de auditoría (para una oportunidad de prioridad alta)
+## Plantilla de análisis previo (para una oportunidad de prioridad alta)
 
 1. **Lo que hemos visto** (solo hechos, con fecha): …
 2. **Qué le cuesta al negocio** (en lenguaje del cliente): «los clientes que buscan "taller en Delicias" desde el móvil no encuentran cómo pedir cita».
-3. **Propuesta**: Web Captación Local — páginas, formulario, WhatsApp, Google Maps, SEO básico. Precio cerrado y plazo.
+3. **Propuesta**: Web Esencial LOCALIS — hasta 5 páginas, formulario, botones de teléfono y WhatsApp, dominio el primer año, SEO básico. Presupuesto por escrito y plazo.
 4. **Siguiente paso**: llamada de 15 minutos o visita.
 
 ## Reglas legales (RGPD y LSSI)

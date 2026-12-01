@@ -1,6 +1,6 @@
 # Publicar LOCALIS AI y ponerlo en marcha
 
-Rama `integracion/stella-configurador`. Lo que no se ha podido verificar está marcado **(sin verificar)**. Precios, comparativa y dominios: el documento interno `COMERCIAL-INTERNO.md` (guardado FUERA del repositorio, porque este es público). Estado técnico: `docs/ESTADO-FINAL-LOCALIS.md`.
+Rama `integracion/stella-configurador`. Lo que no se ha podido verificar está marcado **(sin verificar)**. Material comercial confidencial (márgenes, descuentos, comparativa, prospectos, mensajes, plantilla de presupuesto): carpeta `_privado-comercial`, **fuera del repositorio** porque este es público. Estado técnico: `docs/ESTADO-FINAL-LOCALIS.md`.
 
 ## 1. Estado de Git y de los despliegues (comprobado el 24-nov-2026)
 
@@ -36,6 +36,15 @@ git push origin main
 
 **Volver atrás:** Vercel → Deployments → despliegue `0d8da33` → *Promote to Production* (o *Instant Rollback*). Alternativa por Git: `git revert -m 1 <commit>` o `git revert <rango>` en `main` y push. Parar Stella en una emergencia: `STELLA_ENABLED=false` + Redeploy.
 
+## 2b. Oferta comercial vigente en la web (código `src/lib/pricing.ts`)
+
+- **Web Esencial LOCALIS: 390 € IVA incluido** (322,31 € + 67,69 € de IVA). Hasta 5 páginas, diseño adaptado a móvil, dominio propio con el primer año incluido (sujeto a disponibilidad), SEO básico inicial, botones de teléfono, WhatsApp y contacto, formulario de contacto, configuración y publicación. **No incluye** alojamiento, renovación del dominio desde el segundo año ni mantenimiento. El cliente aporta textos, fotografías y datos del negocio.
+- **Web Pro: 590 € + IVA.** Todo lo anterior, hasta 10 páginas, más contenido y textos orientados a Google redactados con el cliente. Más páginas o funciones: presupuesto personalizado.
+- **Mantenimiento: 15 € por página al mes + IVA** (referencia). Cambios razonables de contenido, pequeños ajustes y soporte por email o WhatsApp en horario laboral; no es ilimitado y no hay topes ni descuentos automáticos.
+- Stella (piloto) y el panel (en desarrollo) figuran como servicios adicionales sin precio.
+
+**Antes de venderla, hay que poder entregarla.** Este repositorio contiene el configurador, el panel y la web de LOCALIS, pero **no una plantilla ni un proceso de entrega de webs de clientes** (formulario que envíe al email del cliente, publicación, dominio a su nombre, alojamiento). Las prestaciones de la oferta están implementadas en el configurador y en la vista previa; su construcción final es manual a partir del briefing. Recomendación: entregar primero **una web piloto completa** (la tuya o la de un cliente de confianza) para validar el proceso, el tiempo real que lleva y el coste de dominio y alojamiento.
+
 ## 3. Vercel: plan para uso comercial
 
 La documentación de Vercel indica que el plan gratuito **Hobby es solo para uso personal y no comercial**, y que **Pro cuesta 20 USD al mes por miembro** (fuentes: https://vercel.com/docs/plans/hobby y https://vercel.com/pricing, consultadas el 24-nov-2026). LOCALIS es un negocio: **el plan actual no es adecuado para uso comercial si es Hobby**. No puedo ver qué plan tienes ni cambiarlo. Decisión y pago: tuyos, antes de empezar a captar clientes de pago.
@@ -53,7 +62,7 @@ Estado: código, límites de gasto, dominios autorizados, consentimiento y panel
 
 ## 5. Dominio, correo, SEO y Google
 
-**Dominio.** Tres recomendaciones con disponibilidad, precio y **riesgo de marca** (hay empresas con nombres casi idénticos, entre ellas una agencia «Localis.ai») en el documento interno `COMERCIAL-INTERNO.md` (guardado FUERA del repositorio, porque este es público) §4. No se ha comprado nada. Tras comprar: Vercel → Settings → Domains → Add → copiar los registros DNS que muestre → esperar «Valid» → `NEXT_PUBLIC_SITE_URL=https://tudominio` en Production → Redeploy.
+**Dominio.** Tres recomendaciones con disponibilidad, precio y **riesgo de marca** (hay empresas con nombres casi idénticos, entre ellas una agencia «Localis.ai») en la carpeta privada `_privado-comercial` (documento 00, fuera del repositorio). No se ha comprado nada. Tras comprar: Vercel → Settings → Domains → Add → copiar los registros DNS que muestre → esperar «Valid» → `NEXT_PUBLIC_SITE_URL=https://tudominio` en Production → Redeploy.
 
 **Correo / Resend.** El remitente actual es `onboarding@resend.dev`: Resend solo entrega a tu propia dirección. **Los avisos a ti funcionan; la confirmación automática al cliente que deja su email no le llegará** hasta verificar un dominio: Resend → Domains → Add → registros SPF/DKIM en el DNS → Verify → `EMAIL_FROM=LOCALIS AI <avisos@tudominio>` en Vercel → Redeploy → botón de prueba de `/admin/entorno`.
 
