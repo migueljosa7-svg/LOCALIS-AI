@@ -53,8 +53,9 @@ try {
     page.on("pageerror", (e) => errors.push(`configurador: ${e.message}`));
     await page.goto(`${BASE}/disena-tu-web`);
     await page.getByRole("button", { name: /Restaurante o bar/ }).click();
-    check("la pantalla de inicio muestra las 6 plantillas premium", (await page.locator('[data-testid^="tpl-"]').count()) === 6);
-    await page.getByRole("button", { name: /Ver las 14 plantillas/ }).click();
+    check("la pantalla de inicio enseña solo 4 estilos, el primero el recomendado para su negocio", (await page.locator('[data-testid^="tpl-"]').count()) === 4 && (await page.locator('[data-testid^="tpl-"]').first().getAttribute("data-testid")) === "tpl-restaurante" && (await page.getByText("Recomendada", { exact: true }).count()) === 1);
+    check("el botón «Continuar» está siempre a la vista", await page.getByTestId("atajo-plantilla").isVisible());
+    await page.getByRole("button", { name: /Ver más estilos/ }).click();
     check("se pueden ver las 14 plantillas", (await page.locator('[data-testid^="tpl-"]').count()) === 14);
     await page.getByTestId("tpl-lujo").click();
     await page.screenshot({ path: path.join(outDir, "plantillas-inicio.png"), fullPage: false });
@@ -71,9 +72,12 @@ try {
     await page.getByRole("button", { name: /Añadir servicio o producto/ }).click();
     await page.getByLabel("Servicio 1: nombre").fill("Chuletón de vaca");
     await page.getByLabel("Servicio 1: precio").fill("38 €");
-    await page.getByText("Quiero Stella, la asistente con IA, en mi web").click();
+    await page.getByRole("button", { name: /^Siguiente/ }).click();
+    await page.getByTestId("stella-si").click();
     await page.getByTestId("stella-info").waitFor();
-    await page.getByLabel(/Horario, preguntas frecuentes/).fill("Horario: X-D 13:00-16:30 y 20:30-23:30\n¿Tenéis terraza? Sí, con 12 mesas.\n¿Se puede reservar? Sí, por WhatsApp.");
+    const knows = await page.getByTestId("stella-info").innerText();
+    check("Stella ya conoce nombre, ciudad, descripción, servicio y WhatsApp sin repetirlos", ["Asador La Brasa", "Zaragoza", "Asador de carnes", "Chuletón de vaca", "611 22 33 44"].every((t) => knows.includes(t)), knows.slice(0, 200));
+    await page.locator("#stella-extra").fill("Horario: X-D 13:00-16:30 y 20:30-23:30\n¿Tenéis terraza? Sí, con 12 mesas.\n¿Se puede reservar? Sí, por WhatsApp.");
     await page.screenshot({ path: path.join(outDir, "negocio-stella.png") });
     await page.getByRole("button", { name: /^Siguiente/ }).click();
     const rf = page.locator("form", { has: page.getByRole("button", { name: /Quiero esta web/ }) });

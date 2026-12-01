@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Eye, Monitor, Pencil, RotateCcw, Smartphone, Tab
 import SitePreview from "./SitePreview";
 import { ColorsStep, TemplateStep, TypeStep } from "./StepsDesign";
 import { ButtonsStep, ImagesStep, SectionsStep } from "./StepsContent";
-import { BusinessStep, ReviewStep, StartScreen, type ContactForm, type SubmitState } from "./StepsInfo";
+import { BusinessStep, ReviewStep, StartScreen, StellaStep, type ContactForm, type SubmitState } from "./StepsInfo";
 import { useImageStore } from "./imageStore";
 import { estimate, euro } from "@/lib/builder/estimate";
 import { sanitizeConfig } from "@/lib/builder/validate";
@@ -20,6 +20,7 @@ const STEPS = [
   { id: "botones", label: "Botones" },
   { id: "imagenes", label: "Imágenes" },
   { id: "negocio", label: "Tu negocio" },
+  { id: "stella", label: "Stella" },
   { id: "enviar", label: "Enviar" },
 ] as const;
 
@@ -169,7 +170,8 @@ export default function Builder() {
       case "secciones": return <SectionsStep {...stepProps} />;
       case "botones": return <ButtonsStep {...stepProps} />;
       case "imagenes": return <ImagesStep {...stepProps} store={store} />;
-      case "negocio": return <BusinessStep {...stepProps} store={store} stellaDoc={stellaDoc} setStellaDoc={setStellaDoc} />;
+      case "negocio": return <BusinessStep {...stepProps} store={store} />;
+      case "stella": return <StellaStep {...stepProps} stellaDoc={stellaDoc} setStellaDoc={setStellaDoc} goBusiness={() => go(STEPS.findIndex((s) => s.id === "negocio"))} />;
       default: return <ReviewStep cfg={cfg} store={store} submit={sendRequest} state={submit} />;
     }
   })();

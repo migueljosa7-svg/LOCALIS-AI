@@ -141,6 +141,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteChrome>
           <HideOnBuilder mode="editing">
             <StellaGate />
+          </HideOnBuilder>
+          {/* En «Diseña tu web» la pantalla de inicio ya tiene su propio botón fijo: sin barras duplicadas. */}
+          <HideOnBuilder>
             <MobileStickyBar />
           </HideOnBuilder>
         </SiteChrome>

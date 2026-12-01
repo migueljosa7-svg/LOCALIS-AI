@@ -286,6 +286,23 @@ function Reparto({ s, act, busy, color, business }: { s: State; act: (p: Record<
   return (
     <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
       <div className="space-y-4">
+        {s.drivers.length === 0 && (
+          <ol className="grid gap-3 rounded-2xl border p-4 text-base sm:grid-cols-3" style={{ borderColor: color }} aria-label="Cómo empezar">
+            {[
+              ["Añade a tus repartidores", "A la derecha: nombre y móvil."],
+              ["Envíales su enlace", "Con el botón de WhatsApp. Lo abren en el móvil y pulsan «Empezar»."],
+              ["Crea los pedidos", "Asígnalos y pulsa «Enviar al cliente» para que vea su pedido en el mapa."],
+            ].map(([t, d], i) => (
+              <li key={t} className="flex gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-bold text-[#0b0f17]" style={{ background: color }}>{i + 1}</span>
+                <span>
+                  <strong className="block">{t}</strong>
+                  <span className="text-sm text-muted">{d}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
         <FleetMap
           color={color}
           height={420}

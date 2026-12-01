@@ -76,10 +76,11 @@ try {
   await page.waitForURL("**/disena-tu-web", { timeout: 15000 });
   check("[escritorio] el menú de la web lleva al nuevo editor /disena-tu-web", true);
   await page.getByRole("heading", { name: /¿Qué tipo de negocio tienes\?/ }).waitFor();
-  check(`[escritorio] la pantalla de inicio pregunta tipo de negocio y de página (cargada en ${Date.now() - t0} ms con la home)`, (await page.getByText("¿Qué página necesitas?").count()) === 1);
+  check(`[escritorio] la pantalla de inicio pregunta tipo de negocio y de página (cargada en ${Date.now() - t0} ms con la home)`, (await page.getByText("Tipo de página:").count()) === 1);
   check("[escritorio] la pantalla de inicio conserva la cabecera común (menú, WhatsApp y «Diseña tu web»)", (await page.getByRole("banner").getByRole("link", { name: "WhatsApp" }).count()) === 1 && (await page.getByRole("banner").getByRole("link", { name: "Tarifas", exact: true }).count()) === 1 && (await page.getByRole("navigation", { name: "Principal" }).locator('a[aria-current="page"]').innerText()).trim() === "Diseña tu web");
   check("[escritorio] la pantalla de inicio sigue mostrando los botones flotantes de la web", (await page.locator(".builder-float").evaluate((e) => getComputedStyle(e).display)) !== "none");
   await page.getByRole("button", { name: /Peluquería o estética/ }).click();
+  await page.getByText("Tipo de página:").click();
   await page.getByRole("button", { name: /Web corporativa/ }).click();
   await page.screenshot({ path: path.join(outDir, "b01-inicio.png") });
   await page.getByRole("button", { name: "Empezar a diseñar" }).click();
@@ -217,13 +218,20 @@ try {
   await page.getByRole("button", { name: /Añadir servicio o producto/ }).click();
   await page.getByLabel("Servicio 1: nombre").fill("Corte de pelo");
   await page.getByLabel("Servicio 1: precio").fill("15 €");
-  await page.getByLabel("Quiero Stella, la asistente con IA, en mi web").check().catch(() => page.getByText("Quiero Stella, la asistente con IA, en mi web").click());
-  await page.getByText("Tienda online con pagos").click();
   await page.getByLabel("Comentarios adicionales").fill("Me gustan los tonos rosas.");
   check("[escritorio] los datos del negocio aparecen en la web de ejemplo", (await bp.locator(".hd .brand").innerText()).includes("Peluquería Ana") && (await bp.locator("h1").innerText()).includes("Tu mejor versión") && (await bp.getByText("Corte de pelo").count()) > 0);
   check("[escritorio] al rellenar el teléfono el botón deja de estar pendiente", (await bp.locator(".sticky .btn.pend", { hasText: "Llamar ahora" }).count()) === 0);
   await bp.locator(".sticky .btn", { hasText: "Llamar ahora" }).click();
   check("[escritorio] y la vista previa simula la llamada con ese número", (await bp.locator(".toast").innerText()).includes("976 111 222"));
+  await next_(page);
+  // Paso «Stella»: elección clara y lo que ya sabe del negocio
+  await page.getByTestId("stella-si").click();
+  check("[escritorio] el paso Stella muestra lo que ya sabe del negocio (nombre, servicios, teléfono)", (await page.getByTestId("stella-info").innerText()).includes("Peluquería Ana") && (await page.getByTestId("stella-info").innerText()).includes("Corte de pelo"));
+  await page.getByRole("button", { name: "+ Horario" }).click();
+  await page.waitForFunction(() => document.activeElement?.id === "stella-extra", null, { timeout: 3000 }).catch(() => {});
+  await page.keyboard.type("L-V 9:30-20:00");
+  check("[escritorio] los botones rápidos ayudan a escribir la información para Stella", (await page.locator("#stella-extra").inputValue()) === "Horario: L-V 9:30-20:00");
+  await page.getByText("Tienda online con pagos").click();
   await next_(page);
 
   // Revisión y envío
@@ -273,11 +281,11 @@ try {
     await next_(p);
     await sleep(700);
     await p.reload({ waitUntil: "load" });
-    await p.getByText(/Paso 2 de 8/).first().waitFor({ timeout: 8000 }).catch(() => {}); // el borrador se restaura tras la hidratación
-    check("[borrador] al recargar la página se recupera el diseño y el paso en el que estabas", (await p.getByText(/Paso 2 de 8/).count()) === 1 && (await bpOf(p).evaluate((e) => getComputedStyle(e).backgroundColor)) === "rgb(248, 250, 252)");
+    await p.getByText(/Paso 2 de 9/).first().waitFor({ timeout: 8000 }).catch(() => {}); // el borrador se restaura tras la hidratación
+    check("[borrador] al recargar la página se recupera el diseño y el paso en el que estabas", (await p.getByText(/Paso 2 de 9/).count()) === 1 && (await bpOf(p).evaluate((e) => getComputedStyle(e).backgroundColor)) === "rgb(248, 250, 252)");
     await p.getByRole("button", { name: /Restablecer/ }).click();
     await p.getByRole("button", { name: "Sí", exact: true }).click();
-    check("[borrador] «Restablecer» deja el diseño de partida", (await p.getByText(/Paso 1 de 8/).count()) === 1);
+    check("[borrador] «Restablecer» deja el diseño de partida", (await p.getByText(/Paso 1 de 9/).count()) === 1);
     await c2x.close();
   }
 
@@ -399,12 +407,12 @@ try {
     const skip = dp.getByTestId("saltar-revision");
     check("[defecto] en el primer paso hay un atajo visible «Ir a la revisión final»", await skip.isVisible() && (await skip.boundingBox()).height >= 44);
     await skip.click();
-    await dp.getByText("Paso 8 de 8").waitFor();
+    await dp.getByText("Paso 9 de 9").waitFor();
     check("[defecto] el atajo lleva a la revisión final sin pasar por los pasos opcionales", (await dp.getByText("¿A quién enviamos tu diseño?").count()) === 1 && (await dp.getByTestId("saltar-revision").count()) === 0);
     await sleep(800);
     await dp.reload({ waitUntil: "load" });
-    await dp.getByText("Paso 8 de 8").waitFor({ timeout: 8000 }).catch(() => {}); // el borrador se restaura tras la hidratación
-    check("[defecto] el progreso guardado se conserva al recargar (sigue en la revisión final)", (await dp.getByText("Paso 8 de 8").count()) === 1, await dp.locator("body").innerText().then((t) => t.slice(0, 80)));
+    await dp.getByText("Paso 9 de 9").waitFor({ timeout: 8000 }).catch(() => {}); // el borrador se restaura tras la hidratación
+    check("[defecto] el progreso guardado se conserva al recargar (sigue en la revisión final)", (await dp.getByText("Paso 9 de 9").count()) === 1, await dp.locator("body").innerText().then((t) => t.slice(0, 80)));
     const rowsBefore = (await be.db.query("select count(*)::int as n from design_requests")).rows[0].n;
     await dp.getByRole("button", { name: /Quiero esta web/ }).click();
     check("[defecto] los datos obligatorios no se pueden saltar: nombre, contacto y consentimiento", (await dp.getByText("Indica tu nombre.").count()) === 1 && (await dp.getByText("Necesitamos tu permiso para contactarte.").count()) === 1);

@@ -41,3 +41,19 @@ Límites actuales (honestos): sin optimización automática de rutas, sin cobro 
 ## 5. Inteligencia artificial: «enchufar» Anthropic
 
 `/admin/configuracion` muestra el estado y los pasos. Basta con `ANTHROPIC_API_KEY` en Vercel + Redeploy: se encienden el chat de Stella y la lectura con IA. Límites de gasto ya activos (`STELLA_GLOBAL_DAILY_USD`, `STELLA_GLOBAL_MONTHLY_USD`).
+
+## 6. Un cliente te contrata el reparto con GPS: qué haces tú (lista)
+
+**Una sola vez (ya para siempre):** Supabase → SQL Editor → ejecutar `supabase/reparto.sql`.
+
+Con cada cliente (unos 15 minutos):
+1. **Acuerda** con él el precio del piloto (no hay cobro automático).
+2. `/admin/empresas` → **Nueva empresa** (nombre y ciudad). Si además quiere Stella, dale de alta desde Stella → «Dar de alta» con su Word o su texto: sale también en Empresas.
+3. Elige **su color** y deja marcados los módulos que ha contratado (Reparto, Stella) → Guardar.
+4. **Copia su enlace al panel** y envíaselo por WhatsApp. Es su llave: que no lo comparta. Si lo pierde o lo comparte, pulsa «Renovar enlace» y le mandas el nuevo.
+5. Quédate 10 minutos con él (en persona o por videollamada): en su panel → «Reparto en directo» → añade a sus repartidores con su móvil → botón «Enviárselo por WhatsApp».
+6. Cada repartidor abre su enlace en el móvil, pulsa **Empezar** y acepta «Permitir ubicación». Comprobáis juntos que aparece en el mapa «en directo».
+7. Crea con él un **pedido de prueba**, asígnalo y pulsa **Enviar al cliente**: abre el enlace de seguimiento en tu móvil y mira que se ve el repartidor.
+8. Listo. Su día a día: crear pedidos → asignar → «Enviar al cliente». Los repartidores: «Empezar», «Recogido» y «Entregado».
+
+Si algo falla: el repartidor tiene que dejar la página abierta (si cierra el navegador, deja de enviar posición); y si un enlace «no es válido», se ha renovado o el repartidor se ha pausado/borrado.

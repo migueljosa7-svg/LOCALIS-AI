@@ -67,7 +67,7 @@ export function TemplateStyles() {
   return <style>{TPL_CSS}</style>;
 }
 
-export function TemplateCard({ t, on, onPick }: { t: (typeof TEMPLATES)[number]; on: boolean; onPick: () => void }) {
+export function TemplateCard({ t, on, onPick, recommended = false }: { t: (typeof TEMPLATES)[number]; on: boolean; onPick: () => void; recommended?: boolean }) {
   const p = paletteById(t.palette).colors;
   const vars = { "--p": p.primary, "--s": p.secondary, "--bg": p.background, "--tx": p.text, "--card": p.card, "--btn": p.button, "--rd": RD[t.radius], "--fw": FWT[t.headingWeight] } as CSSProperties;
   return (
@@ -103,13 +103,14 @@ export function TemplateCard({ t, on, onPick }: { t: (typeof TEMPLATES)[number];
           <span />
         </div>
       </div>
-      <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold">
+      <p className="mt-2 flex items-center gap-1.5 text-base font-semibold">
         {on && <Check size={14} className="text-cyan-300" aria-hidden="true" />} {t.label}
-        {t.premium && <span className="ml-auto rounded-full bg-gradient-to-r from-amber-300/25 to-fuchsia-400/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-100">Premium</span>}
+        {recommended && <span className="ml-auto rounded-full bg-emerald-400/20 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-100">Recomendada</span>}
+        {t.premium && !recommended && <span className="ml-auto rounded-full bg-gradient-to-r from-amber-300/25 to-fuchsia-400/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-100">Premium</span>}
       </p>
-      <p className="text-xs text-muted">{t.hint}</p>
-      {t.ideal && <p className="mt-0.5 text-[11px] text-cyan-200/80">Ideal para: {t.ideal}</p>}
-      <p className="mt-1 text-[10.5px] text-muted">
+      <p className="text-sm text-muted">{t.hint}</p>
+      {t.ideal && <p className="mt-0.5 text-[13px] text-cyan-200/80">Ideal para: {t.ideal}</p>}
+      <p className="mt-1 text-xs text-muted">
         ✨ {ANIMATIONS.find((a) => a.id === t.animation)?.label}
         {t.heroFx !== "ninguno" && ` · ${HERO_FX.find((h) => h.id === t.heroFx)?.label}`}
       </p>

@@ -25,9 +25,9 @@ export function Field({ label, hint, optional, children }: { label: string; hint
     <div>
       <label htmlFor={id} className="block text-sm font-semibold">
         {label}
-        {optional && <span className="ml-1.5 text-xs font-normal text-muted">(opcional)</span>}
+        {optional && <span className="ml-1.5 text-[13px] font-normal text-muted">(opcional)</span>}
       </label>
-      {hint && <p className="text-xs text-muted">{hint}</p>}
+      {hint && <p className="text-[13px] text-muted">{hint}</p>}
       <div className="mt-1.5">{children(id)}</div>
     </div>
   );
@@ -64,7 +64,7 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-cyan-400" />
       <span>
         <span className="block text-sm font-medium">{label}</span>
-        {hint && <span className="block text-xs text-muted">{hint}</span>}
+        {hint && <span className="block text-[13px] text-muted">{hint}</span>}
       </span>
     </label>
   );

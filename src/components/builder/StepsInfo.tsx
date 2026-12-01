@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { CheckCircle2, Loader2, Plus, Send, Trash2 } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import { ArrowRight, Bot, CheckCircle2, Circle, Loader2, Plus, Send, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Field, Panel, Toggle, inputCls } from "./ui";
 import { TemplateCard, TemplateStyles, type StepProps } from "./StepsDesign";
@@ -14,80 +14,217 @@ import {
   type PageTypeId, type SectorId, type SiteConfig,
 } from "@/lib/builder/model";
 
-// ── Pantalla de inicio: tipo de negocio, de página y estilo ───────
-/** onStart(true) = atajo: con la plantilla elegida, directamente a «Tu negocio» (menos decisiones). */
+// ── Pantalla de inicio: solo 2 decisiones (negocio y estilo) y un botón siempre visible ──
+/** onStart(true) = camino corto: con la plantilla elegida, directamente a «Tu negocio». */
 export function StartScreen({ cfg, set, onStart }: StepProps & { onStart: (quick?: boolean) => void }) {
-  const [allTpl, setAllTpl] = useState(false);
-  const shown = TEMPLATES.filter((t) => allTpl || t.premium);
+  const [more, setMore] = useState(false);
+  const recommended = SECTORS.find((s) => s.id === cfg.business.sector)?.template ?? "moderno";
+  const ordered = [TEMPLATES.find((t) => t.id === recommended)!, ...TEMPLATES.filter((t) => t.premium && t.id !== recommended), ...TEMPLATES.filter((t) => !t.premium && t.id !== recommended)];
+  const shown = more ? ordered : ordered.slice(0, 4);
+  const chosen = TEMPLATES.find((t) => t.id === cfg.template);
+  const pt = PAGE_TYPES.find((p) => p.id === cfg.pageType);
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 pb-28 sm:px-6 sm:py-12 lg:px-8 lg:pb-12">
-     <div className="max-w-4xl">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 pb-44 sm:px-6 sm:py-12 lg:px-8">
       <p className="eyebrow">Diseña tu web</p>
       <h1 className="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">
-        Diseña tu web <span className="gradient-text">y mira cómo queda</span> al instante
+        Tu web en <span className="gradient-text">3 pasos sencillos</span>
       </h1>
-      <p className="mt-4 max-w-2xl text-base text-muted sm:text-lg">
-        Elige colores, letras, botones, imágenes y el orden de tu página con una vista previa en directo. Al terminar nos envías tu diseño y te preparamos el presupuesto. No se cobra nada.
-      </p>
+      <ol className="mt-4 flex flex-wrap gap-2 text-sm sm:text-base" aria-label="Cómo funciona">
+        {["Elige tu tipo de negocio", "Elige el estilo que te guste", "Escribe los datos de tu negocio"].map((t, i) => (
+          <li key={t} className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-cyan-400 text-xs font-bold text-[#04121a]">{i + 1}</span> {t}
+          </li>
+        ))}
+      </ol>
+      <p className="mt-4 max-w-2xl text-base text-muted sm:text-lg">Verás cómo queda tu web mientras la preparas. Al final nos la envías y te llamamos con el presupuesto. <strong className="text-foreground">No se cobra nada.</strong></p>
 
-      <h2 className="mt-9 font-display text-xl font-bold">1. ¿Qué tipo de negocio tienes?</h2>
-      <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+      <h2 className="mt-10 font-display text-2xl font-bold">1. ¿Qué tipo de negocio tienes?</h2>
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {SECTORS.map((s) => {
           const on = cfg.business.sector === s.id;
           return (
-            <button key={s.id} type="button" aria-pressed={on} onClick={() => set((c) => changeSector(c, s.id as SectorId))} className={cn("min-h-[64px] rounded-2xl border p-3.5 text-left transition-colors", on ? "border-cyan-400 bg-cyan-400/10" : "border-white/10 bg-white/[0.03] hover:border-white/25")}>
-              <span className="block text-[15px] font-semibold">{s.label}</span>
-              <span className="block text-xs text-muted">{s.hint}</span>
+            <button key={s.id} type="button" aria-pressed={on} onClick={() => set((c) => changeSector(c, s.id as SectorId))} className={cn("min-h-[72px] rounded-2xl border-2 p-4 text-left transition-colors", on ? "border-cyan-400 bg-cyan-400/10" : "border-white/10 bg-white/[0.03] hover:border-white/25")}>
+              <span className="flex items-center gap-2 text-base font-semibold">
+                {on && <CheckCircle2 size={18} className="shrink-0 text-cyan-300" aria-hidden="true" />} {s.label}
+              </span>
+              <span className="mt-0.5 block text-sm text-muted">{s.hint}</span>
             </button>
           );
         })}
       </div>
-
-      <h2 className="mt-8 font-display text-xl font-bold">2. ¿Qué página necesitas?</h2>
-      <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        {PAGE_TYPES.map((p) => {
-          const on = cfg.pageType === p.id;
-          return (
-            <button key={p.id} type="button" aria-pressed={on} onClick={() => set((c) => ({ ...c, pageType: p.id as PageTypeId, pages: p.pages }))} className={cn("min-h-[64px] rounded-2xl border p-3.5 text-left transition-colors", on ? "border-cyan-400 bg-cyan-400/10" : "border-white/10 bg-white/[0.03] hover:border-white/25")}>
-              <span className="block text-[15px] font-semibold">{p.label}</span>
-              <span className="block text-xs text-muted">{p.hint}</span>
-            </button>
-          );
-        })}
-      </div>
-
-     </div>
 
       <TemplateStyles />
-      <div className="mt-8 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="font-display text-xl font-bold">3. Elige un estilo</h2>
-          <p className="mt-1 text-sm text-muted">Cada plantilla trae colores, letras y animaciones listos. Si no quieres decidir nada más, elige una y ve directo a tus datos.</p>
-        </div>
-        <button type="button" onClick={() => setAllTpl((v) => !v)} className="min-h-[44px] rounded-xl border border-white/10 px-3 text-sm text-cyan-200 hover:bg-white/5">
-          {allTpl ? "Ver solo las premium" : `Ver las ${TEMPLATES.length} plantillas`}
-        </button>
-      </div>
-      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <h2 className="mt-10 font-display text-2xl font-bold">2. Elige el estilo que más te guste</h2>
+      <p className="mt-1 text-base text-muted">El primero es el que recomendamos para tu negocio. Luego podrás cambiar colores y textos si quieres.</p>
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {shown.map((t) => (
-          <TemplateCard key={t.id} t={t} on={cfg.template === t.id} onPick={() => set((c) => applyTemplate(c, t.id))} />
+          <TemplateCard key={t.id} t={t} recommended={t.id === recommended} on={cfg.template === t.id} onPick={() => set((c) => applyTemplate(c, t.id))} />
         ))}
       </div>
+      <button type="button" onClick={() => setMore((v) => !v)} className="mt-3 min-h-[48px] w-full rounded-xl border border-white/10 px-4 text-base text-cyan-200 hover:bg-white/5 sm:w-auto">
+        {more ? "Ver menos estilos" : `Ver más estilos (${TEMPLATES.length - 4} más)`}
+      </button>
 
-      <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-        <button type="button" onClick={() => onStart(true)} className="btn btn-primary min-h-[56px] w-full px-8 text-base sm:w-auto" data-testid="atajo-plantilla">
-          Usar «{TEMPLATES.find((t) => t.id === cfg.template)?.label}» y poner mis datos
-        </button>
-        <button type="button" onClick={() => onStart(false)} className="btn btn-ghost min-h-[56px] w-full px-8 text-base sm:w-auto">
-          Empezar a diseñar paso a paso
-        </button>
+      <details className="mt-8 rounded-2xl border border-white/10 p-4">
+        <summary className="cursor-pointer text-base">
+          Tipo de página: <strong>{pt?.label}</strong> <span className="text-sm text-cyan-200 underline">(cambiar)</span>
+        </summary>
+        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {PAGE_TYPES.map((p) => {
+            const on = cfg.pageType === p.id;
+            return (
+              <button key={p.id} type="button" aria-pressed={on} onClick={() => set((c) => ({ ...c, pageType: p.id as PageTypeId, pages: p.pages }))} className={cn("min-h-[64px] rounded-2xl border p-3.5 text-left transition-colors", on ? "border-cyan-400 bg-cyan-400/10" : "border-white/10 bg-white/[0.03] hover:border-white/25")}>
+                <span className="block text-base font-semibold">{p.label}</span>
+                <span className="block text-sm text-muted">{p.hint}</span>
+              </button>
+            );
+          })}
+        </div>
+      </details>
+
+      {/* Botón siempre a la vista (abajo en el móvil): nadie tiene que buscar cómo seguir. */}
+      <div className="fixed inset-x-0 bottom-0 z-[62] border-t border-white/10 bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-1.5 sm:flex-row sm:justify-between">
+          <p className="hidden text-sm text-muted sm:block">
+            Has elegido: <strong className="text-foreground">{SECTORS.find((s) => s.id === cfg.business.sector)?.label}</strong> · estilo <strong className="text-foreground">{chosen?.label}</strong>
+          </p>
+          <div className="flex w-full flex-col items-center gap-1 sm:w-auto sm:flex-row sm:gap-3">
+            <button type="button" onClick={() => onStart(true)} className="btn btn-primary min-h-[56px] w-full px-8 text-lg sm:w-auto" data-testid="atajo-plantilla">
+              Continuar: poner mis datos <ArrowRight size={20} aria-hidden="true" />
+            </button>
+            <button type="button" onClick={() => onStart(false)} className="min-h-[40px] px-2 text-sm text-muted underline hover:text-foreground">
+              Empezar a diseñar paso a paso (colores, letras…)
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
+// ── Stella: paso propio, claro y con lo que ya sabe del negocio ──
+const STELLA_CHIPS = ["Horario", "Formas de pago", "Cómo pedir cita", "Dónde aparcar", "Lo que no hacemos"];
+
+export function StellaStep({ cfg, set, stellaDoc, setStellaDoc, goBusiness }: StepProps & { stellaDoc: File | null; setStellaDoc: (f: File | null) => void; goBusiness: () => void }) {
+  const b = cfg.business;
+  const want = cfg.wants.stella;
+  const area = useRef<HTMLTextAreaElement>(null);
+  const setWant = (v: boolean) => set((c) => ({ ...c, wants: { ...c.wants, stella: v } }));
+  const known: { label: string; ok: boolean; value: string }[] = [
+    { label: "Nombre del negocio", ok: !!b.name.trim(), value: b.name },
+    { label: "Ciudad o zona", ok: !!b.city.trim(), value: b.city },
+    { label: "A qué te dedicas", ok: b.description.trim().length > 10, value: b.description ? `${b.description.slice(0, 60)}${b.description.length > 60 ? "…" : ""}` : "" },
+    { label: "Servicios y precios", ok: b.services.some((s) => s.name.trim()), value: b.services.filter((s) => s.name.trim()).map((s) => s.name).join(", ") },
+    { label: "Teléfono o WhatsApp", ok: !!(b.phone.trim() || b.whatsapp.trim()), value: b.whatsapp || b.phone },
+  ];
+  const missing = known.filter((k) => !k.ok).length;
+  function addChip(label: string) {
+    set((c) => ({ ...c, wants: { ...c.wants, stellaInfo: `${c.wants.stellaInfo.trimEnd()}${c.wants.stellaInfo.trim() ? "\n" : ""}${label}: ` } }));
+    window.setTimeout(() => {
+      const el = area.current;
+      if (el) {
+        el.focus();
+        el.setSelectionRange(el.value.length, el.value.length);
+      }
+    }, 60);
+  }
+  const big = (on: boolean) => cn("min-h-[84px] flex-1 rounded-2xl border-2 p-4 text-left transition-colors", on ? "border-cyan-400 bg-cyan-400/10" : "border-white/10 bg-white/[0.03] hover:border-white/25");
+
+  return (
+    <Panel title="¿Quieres a Stella en tu web?" hint="Stella es una asistente con inteligencia artificial que contesta por escrito a quien visita tu web: precios, horarios, cómo llegar… Y si alguien quiere que le llames, te deja sus datos.">
+      <div className="flex flex-col gap-3 sm:flex-row" role="radiogroup" aria-label="¿Quieres a Stella?">
+        <button type="button" role="radio" aria-checked={want} onClick={() => setWant(true)} className={big(want)} data-testid="stella-si">
+          <span className="flex items-center gap-2 text-lg font-bold">
+            <Bot size={22} className="text-cyan-300" aria-hidden="true" /> Sí, quiero Stella
+          </span>
+          <span className="mt-1 block text-sm text-muted">Se presupuesta aparte y sin compromiso.</span>
+        </button>
+        <button type="button" role="radio" aria-checked={!want} onClick={() => setWant(false)} className={big(!want)}>
+          <span className="text-lg font-bold">No, por ahora no</span>
+          <span className="mt-1 block text-sm text-muted">Puedes pedirla más adelante.</span>
+        </button>
+      </div>
+
+      {want && (
+        <div className="space-y-4" data-testid="stella-info">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <p className="text-base font-semibold">Esto es lo que Stella ya sabe de tu negocio</p>
+            <p className="text-sm text-muted">Lo coge de lo que has escrito en «Tu negocio». No hace falta repetirlo.</p>
+            <ul className="mt-3 space-y-2">
+              {known.map((k) => (
+                <li key={k.label} className="flex items-start gap-2.5 text-base">
+                  {k.ok ? <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-emerald-400" aria-hidden="true" /> : <Circle size={20} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />}
+                  <span>
+                    {k.label}
+                    {k.ok ? <span className="block text-sm text-muted">{k.value}</span> : <span className="block text-sm text-amber-200">Falta</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {missing > 0 && (
+              <button type="button" onClick={goBusiness} className="btn btn-ghost mt-3 min-h-[48px] w-full text-base">
+                Completar lo que falta
+              </button>
+            )}
+          </div>
+
+          <div className="space-y-2.5">
+            <label htmlFor="stella-extra" className="block text-base font-semibold">
+              ¿Algo más que deba saber Stella? <span className="text-sm font-normal text-muted">(opcional)</span>
+            </label>
+            <p className="text-sm text-muted">Pulsa un botón y escribe a continuación. Ejemplo: «Horario: de lunes a viernes de 9 a 14».</p>
+            <div className="flex flex-wrap gap-2">
+              {STELLA_CHIPS.map((c) => (
+                <button key={c} type="button" onClick={() => addChip(c)} className="min-h-[44px] rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 text-sm font-semibold text-cyan-100 hover:bg-cyan-400/20">
+                  + {c}
+                </button>
+              ))}
+            </div>
+            <textarea
+              id="stella-extra"
+              ref={area}
+              rows={5}
+              maxLength={4000}
+              className={inputCls}
+              placeholder={"Horario: de lunes a viernes de 9:00 a 20:00\nFormas de pago: efectivo, tarjeta y Bizum\nCómo pedir cita: por WhatsApp o llamando"}
+              value={cfg.wants.stellaInfo}
+              onChange={(e) => set((c) => ({ ...c, wants: { ...c.wants, stellaInfo: e.target.value } }))}
+            />
+          </div>
+
+          <div className="rounded-2xl border border-dashed border-white/15 p-4 text-center">
+            <p className="text-base font-semibold">¿Tienes un documento Word con tu información?</p>
+            <p className="text-sm text-muted">Por ejemplo tu carta, tu lista de precios o tus normas. Stella lo leerá.</p>
+            <input id="stella-doc" type="file" accept=".docx,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" className="sr-only" onChange={(e) => {
+              const f = e.target.files?.[0] ?? null;
+              setStellaDoc(f && f.size <= 3_000_000 ? f : null);
+            }} />
+            <label htmlFor="stella-doc" className="btn btn-ghost mt-3 min-h-[48px] w-full cursor-pointer text-base">
+              {stellaDoc ? `Adjuntado: ${stellaDoc.name}` : "Adjuntar mi Word"}
+            </label>
+            {stellaDoc && (
+              <button type="button" onClick={() => setStellaDoc(null)} className="mt-2 min-h-[40px] text-sm text-red-200 underline">
+                Quitar el documento
+              </button>
+            )}
+          </div>
+          <p className="text-sm text-muted">Con todo esto preparamos un documento con la ficha de tu negocio para Stella. La revisamos contigo antes de ponerla en marcha.</p>
+        </div>
+      )}
+
+      <div className="space-y-2.5 rounded-2xl border border-white/10 p-4">
+        <p className="text-base font-semibold">¿Te interesa algo más?</p>
+        <p className="text-sm text-muted">Todavía no están disponibles. Si los marcas, te avisamos cuando lo estén (no se cobra nada).</p>
+        {INTERESTS.map((i) => (
+          <Toggle key={i.id} label={i.label} checked={cfg.wants.interests.includes(i.id)} onChange={(v) => set((c) => ({ ...c, wants: { ...c.wants, interests: v ? [...c.wants.interests, i.id] : c.wants.interests.filter((x) => x !== i.id) } }))} />
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
 // ── Información del negocio ───────────────────────────────────────
-export function BusinessStep({ cfg, set, store, stellaDoc, setStellaDoc }: StepProps & { store: ImageStore; stellaDoc: File | null; setStellaDoc: (f: File | null) => void }) {
+export function BusinessStep({ cfg, set, store }: StepProps & { store: ImageStore }) {
   const b = cfg.business;
   const up = (patch: Partial<SiteConfig["business"]>) => set((c) => ({ ...c, business: { ...c.business, ...patch } }));
   const [logoMsg, setLogoMsg] = useState("");
@@ -165,51 +302,6 @@ export function BusinessStep({ cfg, set, store, stellaDoc, setStellaDoc }: StepP
         {!b.hasLogo && <Toggle label="Tengo logotipo, lo enviaré después" checked={false} onChange={(v) => up({ hasLogo: v })} />}
       </div>
 
-      <div className="space-y-2.5 rounded-2xl border border-white/10 p-3.5">
-        <p className="text-sm font-semibold">Extras</p>
-        <Toggle label="Quiero Stella, la asistente con IA, en mi web" hint="Responde dudas con la información de tu negocio y recoge contactos. Se presupuesta aparte." checked={cfg.wants.stella} onChange={(v) => set((c) => ({ ...c, wants: { ...c.wants, stella: v } }))} />
-        {cfg.wants.stella && (
-          <div className="space-y-2.5 rounded-xl border border-cyan-400/25 bg-cyan-400/[0.05] p-3" data-testid="stella-info">
-            <p className="text-sm font-semibold">Cuéntale a Stella cómo funciona tu negocio</p>
-            <p className="text-xs text-muted">Con tus datos de arriba y esto, preparamos automáticamente un documento Word con la ficha de tu negocio para Stella. Lo revisamos contigo antes de activarla.</p>
-            <Field label="Horario, preguntas frecuentes, formas de pago, lo que no haces…" optional>
-              {(id) => (
-                <textarea
-                  id={id}
-                  rows={5}
-                  maxLength={4000}
-                  className={inputCls}
-                  placeholder={"Horario: L-V 9:00-20:00\n¿Hay que pedir cita? Sí, por WhatsApp.\n¿Aceptáis tarjeta? Sí.\nNo hacemos: envíos a domicilio."}
-                  value={cfg.wants.stellaInfo}
-                  onChange={(e) => set((c) => ({ ...c, wants: { ...c.wants, stellaInfo: e.target.value } }))}
-                />
-              )}
-            </Field>
-            <input
-              id="stella-doc"
-              type="file"
-              accept=".docx,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-              className="sr-only"
-              onChange={(e) => {
-                const f = e.target.files?.[0] ?? null;
-                setStellaDoc(f && f.size <= 3_000_000 ? f : null);
-              }}
-            />
-            <label htmlFor="stella-doc" className="btn btn-ghost min-h-[44px] w-full cursor-pointer">
-              {stellaDoc ? `Word adjunto: ${stellaDoc.name}` : "¿Tienes ya un Word con tu información? Adjúntalo"}
-            </label>
-            {stellaDoc && (
-              <button type="button" onClick={() => setStellaDoc(null)} className="text-xs text-red-200 underline">
-                Quitar el Word
-              </button>
-            )}
-          </div>
-        )}
-        <p className="pt-1 text-xs text-muted">Todavía no disponibles (si te interesan, los anotamos para avisarte; no se cobran):</p>
-        {INTERESTS.map((i) => (
-          <Toggle key={i.id} label={i.label} checked={cfg.wants.interests.includes(i.id)} onChange={(v) => set((c) => ({ ...c, wants: { ...c.wants, interests: v ? [...c.wants.interests, i.id] : c.wants.interests.filter((x) => x !== i.id) } }))} />
-        ))}
-      </div>
       <Field label="Comentarios adicionales" optional hint="Cualquier cosa que quieras que sepamos (webs que te gustan, plazos, dudas…)">
         {(id) => <textarea id={id} rows={3} maxLength={1500} className={inputCls} value={cfg.comments} onChange={(e) => set((c) => ({ ...c, comments: e.target.value }))} />}
       </Field>
@@ -311,6 +403,7 @@ export function ReviewStep({ cfg, store, submit, state }: { cfg: SiteConfig; sto
         <li><span className="text-muted">Secciones:</span> {sections.map((s) => SECTION_DEFS[s].label).join(" → ")}</li>
         <li><span className="text-muted">Botones:</span> {cfg.buttons.map((b) => `«${b.label}»`).join(", ") || "ninguno"}</li>
         <li><span className="text-muted">Imágenes:</span> {uploads} propias · {cfg.images.length - uploads} de ejemplo</li>
+        <li><span className="text-muted">Stella:</span> {cfg.wants.stella ? "Sí, la quiero" : "No"}</li>
       </ul>
       {pend.length > 0 && (
         <p className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">
