@@ -58,6 +58,32 @@ export default function SitePreview({ cfg, imageSrc, interactive = true, showExa
   }
   useEffect(() => () => void (toastTimer.current && window.clearTimeout(toastTimer.current)), []);
 
+  // Animación de entrada: cada bloque recibe «in» al entrar en pantalla (también dentro del dispositivo simulado).
+  const animKey = `${cfg.theme.animation}|${enabled.join(",")}`;
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const blocks = Array.from(root.querySelectorAll<HTMLElement>(".rv"));
+    if (cfg.theme.animation === "ninguna" || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      blocks.forEach((b) => b.classList.add("in"));
+      return;
+    }
+    blocks.forEach((b) => b.classList.remove("in"));
+    let fired = false;
+    const io = new IntersectionObserver((entries) => {
+      fired = true;
+      entries.forEach((e) => e.isIntersecting && e.target.classList.add("in"));
+    }, { threshold: 0.12 });
+    blocks.forEach((b) => io.observe(b));
+    // Red de seguridad: si el navegador no avisa nunca (capturas, impresión…), nada se queda oculto.
+    const t = window.setTimeout(() => !fired && blocks.forEach((b) => b.classList.add("in")), 2500);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [animKey]);
+
   function goTo(id: SectionId) {
     setMenu(false);
     const el = rootRef.current?.querySelector<HTMLElement>(`[data-sec="${id}"]`);
@@ -162,6 +188,7 @@ export default function SitePreview({ cfg, imageSrc, interactive = true, showExa
     ),
     hero: (
       <section className={`hero l-${cfg.theme.hero}`} data-sec="hero" style={cfg.theme.hero === "imagen" && hero ? { backgroundImage: `url("${hero}")` } : undefined}>
+        {cfg.theme.heroFx !== "ninguno" && <div className={`fx fx-${cfg.theme.heroFx}`} aria-hidden="true"><i /><i /><i /></div>}
         <div className="wrap">
           <div>
             {showExamples && (exName || exTag) && <span className="tag">Texto de ejemplo</span>}
@@ -345,7 +372,7 @@ export default function SitePreview({ cfg, imageSrc, interactive = true, showExa
   let servicesDone = false;
   for (const id of enabled) {
     if (id === "footer") out.push(<Strip key="bf" pos="beforeFooter" />);
-    out.push(<div key={id}>{sections[id]}</div>);
+    out.push(<div key={id} className={id === "header" || id === "footer" ? undefined : "rv"}>{sections[id]}</div>);
     if (id === "services") {
       out.push(<Strip key="as" pos="afterServices" />);
       servicesDone = true;
@@ -354,7 +381,7 @@ export default function SitePreview({ cfg, imageSrc, interactive = true, showExa
   if (!servicesDone && on("hero") && btnsAt("afterServices").length) out.splice(1, 0, <Strip key="as" pos="afterServices" />);
 
   return (
-    <div ref={rootRef} className="bp" style={vars} role="region" aria-label="Vista previa de la web (ejemplo)">
+    <div ref={rootRef} className="bp" style={vars} data-anim={cfg.theme.animation} role="region" aria-label="Vista previa de la web (ejemplo)">
       <style>{PREVIEW_CSS}</style>
       {out}
       {btnsAt("sticky").length > 0 && (

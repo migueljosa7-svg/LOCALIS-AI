@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import BusinessForm, { type FormDefaults } from "../BusinessForm";
+import type { FormDefaults } from "../BusinessForm";
+import NewBusinessClient from "./NewBusinessClient";
 import { headers } from "next/headers";
 import { rest, type LeadRow } from "@/lib/db";
 import { defaultGreeting, servicesToText, faqsToText } from "@/lib/stella/ficha";
@@ -125,7 +126,7 @@ export default async function NewBusinessPage({ searchParams }: { searchParams: 
           </p>
         )}
       </form>
-      <BusinessForm mode="create" defaults={d} leadId={lead?.id} />
+      <NewBusinessClient defaults={d} leadId={lead?.id} />
     </main>
   );
 }

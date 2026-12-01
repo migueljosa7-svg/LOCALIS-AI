@@ -4,8 +4,10 @@
 export type SectorId = "restaurante" | "comercio" | "peluqueria" | "clinica" | "taller" | "servicios" | "profesional" | "otro";
 export type PageTypeId = "presentacion" | "corporativa" | "catalogo" | "reservas";
 export type SectionId = "header" | "hero" | "services" | "products" | "gallery" | "carousel" | "testimonials" | "team" | "faq" | "location" | "contact" | "footer";
-export type TemplateId = "elegante" | "moderno" | "minimalista" | "servicios" | "restaurante" | "comercio" | "peluqueria" | "profesional";
-export type PaletteId = "elegante" | "moderno" | "minimalista" | "tecnologico" | "natural" | "comercial" | "creativo";
+export type TemplateId = "elegante" | "moderno" | "minimalista" | "servicios" | "restaurante" | "comercio" | "peluqueria" | "profesional" | "lujo" | "aurora" | "boutique" | "urbano" | "costa" | "artesano";
+export type PaletteId = "elegante" | "moderno" | "minimalista" | "tecnologico" | "natural" | "comercial" | "creativo" | "noche" | "aurora" | "pastel" | "oceano" | "terracota" | "neon";
+export type AnimationId = "ninguna" | "suave" | "deslizar" | "zoom" | "escalonada";
+export type HeroFx = "ninguno" | "degradado" | "aurora" | "orbes" | "brillo";
 export type FontId = "playfair" | "lora" | "poppins" | "montserrat" | "inter" | "sistema";
 export type HeaderStyle = "clasica" | "centrada" | "minima" | "dividida";
 export type HeroLayout = "dividida" | "centrada" | "imagen";
@@ -97,6 +99,10 @@ export interface SiteConfig {
     radius: Radius;
     header: HeaderStyle;
     hero: HeroLayout;
+    /** cómo aparecen las secciones al desplazarse */
+    animation: AnimationId;
+    /** fondo animado de la portada */
+    heroFx: HeroFx;
   };
   sections: SectionState[];
   buttons: BuilderButton[];
@@ -105,7 +111,8 @@ export interface SiteConfig {
   logoImage: string | null;
   gallery: { layout: GalleryLayout; ids: string[] };
   carousel: { style: CarouselStyle; autoplay: boolean; ids: string[] };
-  wants: { stella: boolean; interests: string[] };
+  /** stellaInfo: lo que el cliente cuenta para Stella (horario, preguntas, formas de pago…). Va al dossier en Word. */
+  wants: { stella: boolean; interests: string[]; stellaInfo: string };
   comments: string;
 }
 
@@ -165,6 +172,27 @@ export const PALETTES: { id: PaletteId; label: string; colors: Colors }[] = [
   { id: "natural", label: "Natural", colors: { primary: "#4d7c0f", secondary: "#a16207", background: "#f6f7ef", text: "#22301a", card: "#ffffff", button: "#4d7c0f" } },
   { id: "comercial", label: "Comercial", colors: { primary: "#dc2626", secondary: "#f59e0b", background: "#fffaf5", text: "#1f1410", card: "#ffffff", button: "#dc2626" } },
   { id: "creativo", label: "Creativo", colors: { primary: "#c026d3", secondary: "#f97316", background: "#fff7fb", text: "#2a1233", card: "#ffffff", button: "#c026d3" } },
+  { id: "noche", label: "Noche dorada", colors: { primary: "#e3b65b", secondary: "#b4884d", background: "#0d0d10", text: "#f3efe6", card: "#18181d", button: "#e3b65b" } },
+  { id: "aurora", label: "Aurora", colors: { primary: "#8b5cf6", secondary: "#06b6d4", background: "#0a0f1f", text: "#eef2ff", card: "#131a33", button: "#8b5cf6" } },
+  { id: "pastel", label: "Pastel", colors: { primary: "#d9668f", secondary: "#6fb3ad", background: "#fff8f5", text: "#3b2a33", card: "#ffffff", button: "#d9668f" } },
+  { id: "oceano", label: "Océano", colors: { primary: "#0e7490", secondary: "#14b8a6", background: "#f0fbfc", text: "#0b2530", card: "#ffffff", button: "#0e7490" } },
+  { id: "terracota", label: "Terracota", colors: { primary: "#c2410c", secondary: "#a16207", background: "#fbf6ef", text: "#2d1d12", card: "#fffdf9", button: "#c2410c" } },
+  { id: "neon", label: "Neón", colors: { primary: "#a3e635", secondary: "#f472b6", background: "#09090b", text: "#fafafa", card: "#18181b", button: "#a3e635" } },
+];
+
+export const ANIMATIONS: { id: AnimationId; label: string; hint: string; brief: string }[] = [
+  { id: "ninguna", label: "Sin animación", hint: "Todo fijo, lo más sobrio", brief: "Sin animaciones de entrada." },
+  { id: "suave", label: "Aparición suave", hint: "Las secciones suben y aparecen", brief: "Cada sección aparece con fundido y desplazamiento vertical de 24 px al entrar en pantalla (IntersectionObserver, 700 ms, cubic-bezier(.2,.7,.2,1)); el titular de portada entra al cargar." },
+  { id: "deslizar", label: "Deslizar", hint: "Entran desde el lateral", brief: "Cada sección entra deslizándose 40 px desde la izquierda con fundido al entrar en pantalla (700 ms)." },
+  { id: "zoom", label: "Zoom", hint: "Se acercan con un ligero zoom", brief: "Cada sección aparece con fundido y escala de 0,94 a 1 al entrar en pantalla (700 ms)." },
+  { id: "escalonada", label: "En cascada", hint: "Las tarjetas aparecen una tras otra", brief: "Las tarjetas de cada bloque aparecen en cascada (retardo de 90 ms entre una y otra) subiendo 30 px con fundido." },
+];
+export const HERO_FX: { id: HeroFx; label: string; hint: string; brief: string }[] = [
+  { id: "ninguno", label: "Fondo liso", hint: "Sin efecto", brief: "Portada sin fondo animado." },
+  { id: "degradado", label: "Degradado vivo", hint: "Los colores se mueven despacio", brief: "Fondo de portada con degradado de los colores principal y secundario (≈20 % de opacidad) que se desplaza en bucle (12 s)." },
+  { id: "aurora", label: "Aurora", hint: "Luces difuminadas que flotan", brief: "Dos manchas de luz difuminadas (blur 40 px) en color principal y secundario que flotan lentamente detrás del titular (14–18 s, alternando)." },
+  { id: "orbes", label: "Burbujas", hint: "Círculos suaves flotando", brief: "Círculos de color translúcidos que flotan arriba y abajo detrás de la portada (8–11 s)." },
+  { id: "brillo", label: "Destello", hint: "Un brillo cruza la portada", brief: "Un destello diagonal del color principal cruza la portada cada 6 s (efecto lujo)." },
 ];
 export const paletteById = (id: PaletteId): (typeof PALETTES)[number] => PALETTES.find((p) => p.id === id) ?? PALETTES[1];
 
@@ -229,17 +257,29 @@ interface TemplateDef {
   carousel: CarouselStyle;
   /** secciones activadas por defecto, en orden */
   order: SectionId[];
+  animation: AnimationId;
+  heroFx: HeroFx;
+  /** plantilla destacada (diseño más trabajado y animado) */
+  premium?: boolean;
+  /** para quién encaja mejor */
+  ideal?: string;
 }
 
 export const TEMPLATES: TemplateDef[] = [
-  { id: "elegante", label: "Web elegante", hint: "Serif, tonos cálidos y aire", palette: "elegante", fontHeading: "playfair", fontBody: "lora", header: "centrada", hero: "centrada", radius: "suave", headingWeight: "normal", gallery: "mosaico", carousel: "fundido", order: ["hero", "services", "gallery", "testimonials", "team", "location", "contact"] },
-  { id: "moderno", label: "Web moderna", hint: "Limpia, azul y con carácter", palette: "moderno", fontHeading: "poppins", fontBody: "inter", header: "clasica", hero: "dividida", radius: "redondo", headingWeight: "bold", gallery: "cuadricula", carousel: "deslizar", order: ["hero", "services", "carousel", "testimonials", "faq", "contact"] },
-  { id: "minimalista", label: "Web minimalista", hint: "Blanco y negro, lo esencial", palette: "minimalista", fontHeading: "inter", fontBody: "inter", header: "minima", hero: "centrada", radius: "recto", headingWeight: "bold", gallery: "columnas", carousel: "miniaturas", order: ["hero", "services", "gallery", "contact"] },
-  { id: "servicios", label: "Servicios profesionales", hint: "Confianza, servicios y contacto directo", palette: "moderno", fontHeading: "montserrat", fontBody: "inter", header: "dividida", hero: "dividida", radius: "suave", headingWeight: "bold", gallery: "cuadricula", carousel: "tarjetas", order: ["hero", "services", "testimonials", "faq", "location", "contact"] },
-  { id: "restaurante", label: "Web para restaurantes", hint: "Carta, fotos y reservas", palette: "comercial", fontHeading: "playfair", fontBody: "poppins", header: "clasica", hero: "imagen", radius: "suave", headingWeight: "bold", gallery: "mosaico", carousel: "fundido", order: ["hero", "products", "gallery", "testimonials", "location", "contact"] },
-  { id: "comercio", label: "Web para comercios", hint: "Productos destacados y horarios", palette: "natural", fontHeading: "poppins", fontBody: "inter", header: "clasica", hero: "dividida", radius: "redondo", headingWeight: "bold", gallery: "cuadricula", carousel: "tarjetas", order: ["hero", "products", "carousel", "services", "location", "contact"] },
-  { id: "peluqueria", label: "Peluquerías y estética", hint: "Servicios, trabajos y citas", palette: "creativo", fontHeading: "playfair", fontBody: "poppins", header: "centrada", hero: "dividida", radius: "redondo", headingWeight: "normal", gallery: "mosaico", carousel: "deslizar", order: ["hero", "services", "gallery", "team", "testimonials", "location", "contact"] },
-  { id: "profesional", label: "Profesional independiente", hint: "Tu perfil y cómo contratarte", palette: "tecnologico", fontHeading: "montserrat", fontBody: "inter", header: "minima", hero: "centrada", radius: "redondo", headingWeight: "black", gallery: "columnas", carousel: "miniaturas", order: ["hero", "services", "testimonials", "faq", "contact"] },
+  { id: "elegante", label: "Web elegante", hint: "Serif, tonos cálidos y aire", palette: "elegante", fontHeading: "playfair", fontBody: "lora", header: "centrada", hero: "centrada", radius: "suave", headingWeight: "normal", gallery: "mosaico", carousel: "fundido", order: ["hero", "services", "gallery", "testimonials", "team", "location", "contact"], animation: "suave", heroFx: "ninguno" },
+  { id: "moderno", label: "Web moderna", hint: "Limpia, azul y con carácter", palette: "moderno", fontHeading: "poppins", fontBody: "inter", header: "clasica", hero: "dividida", radius: "redondo", headingWeight: "bold", gallery: "cuadricula", carousel: "deslizar", order: ["hero", "services", "carousel", "testimonials", "faq", "contact"], animation: "suave", heroFx: "degradado" },
+  { id: "minimalista", label: "Web minimalista", hint: "Blanco y negro, lo esencial", palette: "minimalista", fontHeading: "inter", fontBody: "inter", header: "minima", hero: "centrada", radius: "recto", headingWeight: "bold", gallery: "columnas", carousel: "miniaturas", order: ["hero", "services", "gallery", "contact"], animation: "ninguna", heroFx: "ninguno" },
+  { id: "servicios", label: "Servicios profesionales", hint: "Confianza, servicios y contacto directo", palette: "moderno", fontHeading: "montserrat", fontBody: "inter", header: "dividida", hero: "dividida", radius: "suave", headingWeight: "bold", gallery: "cuadricula", carousel: "tarjetas", order: ["hero", "services", "testimonials", "faq", "location", "contact"], animation: "suave", heroFx: "ninguno" },
+  { id: "restaurante", label: "Web para restaurantes", hint: "Carta, fotos y reservas", palette: "comercial", fontHeading: "playfair", fontBody: "poppins", header: "clasica", hero: "imagen", radius: "suave", headingWeight: "bold", gallery: "mosaico", carousel: "fundido", order: ["hero", "products", "gallery", "testimonials", "location", "contact"], animation: "zoom", heroFx: "ninguno" },
+  { id: "comercio", label: "Web para comercios", hint: "Productos destacados y horarios", palette: "natural", fontHeading: "poppins", fontBody: "inter", header: "clasica", hero: "dividida", radius: "redondo", headingWeight: "bold", gallery: "cuadricula", carousel: "tarjetas", order: ["hero", "products", "carousel", "services", "location", "contact"], animation: "escalonada", heroFx: "ninguno" },
+  { id: "peluqueria", label: "Peluquerías y estética", hint: "Servicios, trabajos y citas", palette: "creativo", fontHeading: "playfair", fontBody: "poppins", header: "centrada", hero: "dividida", radius: "redondo", headingWeight: "normal", gallery: "mosaico", carousel: "deslizar", order: ["hero", "services", "gallery", "team", "testimonials", "location", "contact"], animation: "deslizar", heroFx: "ninguno" },
+  { id: "profesional", label: "Profesional independiente", hint: "Tu perfil y cómo contratarte", palette: "tecnologico", fontHeading: "montserrat", fontBody: "inter", header: "minima", hero: "centrada", radius: "redondo", headingWeight: "black", gallery: "columnas", carousel: "miniaturas", order: ["hero", "services", "testimonials", "faq", "contact"], animation: "zoom", heroFx: "aurora" },
+  { id: "lujo", label: "Noche dorada", hint: "Negro y oro, serif y un destello de lujo", ideal: "Restaurantes de autor, joyerías, estética premium", premium: true, palette: "noche", fontHeading: "playfair", fontBody: "lora", header: "centrada", hero: "imagen", radius: "recto", headingWeight: "normal", gallery: "mosaico", carousel: "fundido", order: ["hero", "services", "gallery", "testimonials", "location", "contact"], animation: "suave", heroFx: "brillo" },
+  { id: "aurora", label: "Aurora digital", hint: "Luces de color que flotan y títulos potentes", ideal: "Tecnología, academias, agencias, servicios modernos", premium: true, palette: "aurora", fontHeading: "montserrat", fontBody: "inter", header: "clasica", hero: "centrada", radius: "redondo", headingWeight: "black", gallery: "cuadricula", carousel: "tarjetas", order: ["hero", "services", "carousel", "testimonials", "faq", "contact"], animation: "zoom", heroFx: "aurora" },
+  { id: "boutique", label: "Boutique pastel", hint: "Suave, cuidada y con burbujas flotando", ideal: "Estética, moda, regalos, floristerías", premium: true, palette: "pastel", fontHeading: "playfair", fontBody: "poppins", header: "centrada", hero: "dividida", radius: "redondo", headingWeight: "normal", gallery: "mosaico", carousel: "deslizar", order: ["hero", "services", "gallery", "team", "testimonials", "contact"], animation: "deslizar", heroFx: "orbes" },
+  { id: "urbano", label: "Urbano neón", hint: "Oscuro con acentos neón y tarjetas en cascada", ideal: "Barberías, gimnasios, ocio, tatuajes", premium: true, palette: "neon", fontHeading: "montserrat", fontBody: "inter", header: "dividida", hero: "imagen", radius: "recto", headingWeight: "black", gallery: "cuadricula", carousel: "tarjetas", order: ["hero", "services", "gallery", "testimonials", "location", "contact"], animation: "escalonada", heroFx: "degradado" },
+  { id: "costa", label: "Costa fresca", hint: "Azules limpios que transmiten confianza", ideal: "Clínicas, fisioterapia, limpieza, náutica", premium: true, palette: "oceano", fontHeading: "poppins", fontBody: "inter", header: "clasica", hero: "dividida", radius: "suave", headingWeight: "bold", gallery: "cuadricula", carousel: "deslizar", order: ["hero", "services", "team", "testimonials", "faq", "location", "contact"], animation: "suave", heroFx: "orbes" },
+  { id: "artesano", label: "Artesano cálido", hint: "Terracota, serif y fotos protagonistas", ideal: "Panaderías, bodegas, restaurantes, artesanía", premium: true, palette: "terracota", fontHeading: "lora", fontBody: "lora", header: "clasica", hero: "imagen", radius: "suave", headingWeight: "bold", gallery: "mosaico", carousel: "fundido", order: ["hero", "products", "gallery", "testimonials", "location", "contact"], animation: "deslizar", heroFx: "degradado" },
 ];
 export const templateById = (id: TemplateId): TemplateDef => TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[1];
 
@@ -287,7 +327,7 @@ export function applyTemplate(cfg: SiteConfig, id: TemplateId): SiteConfig {
   return {
     ...cfg,
     template: id,
-    theme: { ...cfg.theme, palette: t.palette, colors: { ...paletteById(t.palette).colors }, fontHeading: t.fontHeading, fontBody: t.fontBody, header: t.header, hero: t.hero, radius: t.radius, headingWeight: t.headingWeight },
+    theme: { ...cfg.theme, palette: t.palette, colors: { ...paletteById(t.palette).colors }, fontHeading: t.fontHeading, fontBody: t.fontBody, header: t.header, hero: t.hero, radius: t.radius, headingWeight: t.headingWeight, animation: t.animation, heroFx: t.heroFx },
     sections,
     gallery: { ...cfg.gallery, layout: t.gallery },
     carousel: { ...cfg.carousel, style: t.carousel },
@@ -304,7 +344,7 @@ export function defaultConfig(sector: SectorId = "otro", pageType?: PageTypeId):
     pageType: pt.id,
     pages: pt.pages,
     business: emptyBusiness(sector),
-    theme: { palette: t.palette, colors: { ...paletteById(t.palette).colors }, fontHeading: t.fontHeading, fontBody: t.fontBody, headingScale: "md", headingWeight: t.headingWeight, textSize: "md", radius: t.radius, header: t.header, hero: t.hero },
+    theme: { palette: t.palette, colors: { ...paletteById(t.palette).colors }, fontHeading: t.fontHeading, fontBody: t.fontBody, headingScale: "md", headingWeight: t.headingWeight, textSize: "md", radius: t.radius, header: t.header, hero: t.hero, animation: t.animation, heroFx: t.heroFx },
     sections: [],
     buttons: defaultButtons(sector),
     images: ["s1", "s2", "s3", "s4", "s5", "s6"].map((id, i) => ({ id, kind: "sample" as const, name: `Imagen de ejemplo ${i + 1}` })),
@@ -312,7 +352,7 @@ export function defaultConfig(sector: SectorId = "otro", pageType?: PageTypeId):
     logoImage: null,
     gallery: { layout: t.gallery, ids: ["s2", "s3", "s4", "s5"] },
     carousel: { style: t.carousel, autoplay: true, ids: ["s1", "s3", "s5"] },
-    wants: { stella: false, interests: [] },
+    wants: { stella: false, interests: [], stellaInfo: "" },
     comments: "",
   };
   return applyTemplate(base, t.id);

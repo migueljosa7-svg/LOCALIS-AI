@@ -4,6 +4,7 @@ import { countRecentByIp, insertDesign, linkLead, uploadImage } from "@/lib/buil
 import { insertLead, markLeadNotified } from "@/lib/db";
 import { sendLeadNotifications } from "@/lib/email";
 import { SITE_URL } from "@/lib/site";
+import { createStellaDraft } from "@/lib/stella/drafts";
 
 // «Quiero esta web»: guarda el diseño completo, las imágenes (almacén privado) y crea el lead que aparece en /admin.
 export const dynamic = "force-dynamic";
@@ -45,6 +46,7 @@ const deps: RequestDeps = {
   linkLead: async (d, l) => void (await linkLead(d, l)),
   newId: () => crypto.randomUUID(),
   siteUrl: SITE_URL,
+  createStellaDraft: async (fields, base) => createStellaDraft(fields, base),
 };
 
 export async function POST(req: Request) {

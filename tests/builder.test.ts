@@ -42,8 +42,9 @@ test("aplicar una plantilla cambia el diseño pero conserva negocio, botones e i
   assert.equal(n.business.name, "Frutería Pepe");
   assert.equal(JSON.stringify(n.buttons), before);
   assert.deepEqual(n.images, c.images);
-  assert.equal(TEMPLATES.length, 8);
-  assert.equal(PALETTES.length, 7);
+  assert.equal(TEMPLATES.length, 14);
+  assert.equal(TEMPLATES.filter((t) => t.premium).length, 6);
+  assert.equal(PALETTES.length, 13);
 });
 
 test("cambiar de tipo de negocio no pierde los datos escritos", () => {
@@ -171,13 +172,13 @@ test("estimación: usa solo las tarifas de referencia (Web Esencial 390 € IVA 
   assert.equal(clampPages(99), TARIFAS.pro.pages);
   const mant = estimate({ ...c, pages: 5 }).lines.find((l) => /Mantenimiento/.test(l.label));
   assert.ok(mant && mant.kind === "opcional" && mant.amount === undefined && /75 €/.test(mant.detail ?? ""), "el mantenimiento es opcional, con referencia 15 €/página y sin importe cerrado");
-  const e = estimate({ ...c, wants: { stella: true, interests: ["tienda", "reservas"] } });
+  const e = estimate({ ...c, wants: { stella: true, interests: ["tienda", "reservas"], stellaInfo: "" } });
   const withAmount = e.lines.filter((l) => l.amount !== undefined);
   assert.ok(withAmount.every((l) => l.kind === "definido"), "solo las líneas «definido» llevan importe");
   assert.ok(e.lines.some((l) => l.kind === "opcional" && /Stella/.test(l.label)));
   assert.equal(e.lines.filter((l) => l.kind === "no-disponible").length, 2);
   assert.ok(e.lines.some((l) => l.kind === "valorar"));
-  assert.equal(e.definedTotal, estimate({ ...c, wants: { stella: false, interests: [] } }).definedTotal, "Stella y los intereses no cambian el precio base");
+  assert.equal(e.definedTotal, estimate({ ...c, wants: { stella: false, interests: [], stellaInfo: "" } }).definedTotal, "Stella y los intereses no cambian el precio base");
 });
 
 // ── Resúmenes ─────────────────────────────────────────────────────

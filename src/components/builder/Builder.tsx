@@ -56,6 +56,7 @@ export default function Builder() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [submit, setSubmit] = useState<SubmitState>({ status: "idle", error: null, reference: null });
   const store = useImageStore();
+  const [stellaDoc, setStellaDoc] = useState<File | null>(null);
   const editorRef = useRef<HTMLDivElement>(null);
   const loaded = useRef(false);
 
@@ -123,6 +124,7 @@ export default function Builder() {
       fd.set("config", JSON.stringify(cfg));
       fd.set("contact", JSON.stringify({ businessName: form.businessName, contactName: form.contactName, phone: form.phone, email: form.email, consent: form.consent, website: form.website }));
       for (const it of store.items) if (cfg.images.some((i) => i.id === it.id)) fd.set(`file_${it.id}`, new File([it.blob], `${it.id}`, { type: it.blob.type }));
+      if (cfg.wants.stella && stellaDoc) fd.set("file_stella", stellaDoc);
       const res = await fetch("/api/design/request", { method: "POST", body: fd, signal: AbortSignal.timeout(90_000) });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; reference?: string };
       if (!res.ok || !data.ok) {
@@ -152,7 +154,7 @@ export default function Builder() {
   if (!started) {
     return (
       <div className="bg-background text-foreground">
-        <StartScreen cfg={cfg} set={set} onStart={() => { setStarted(true); setStep(0); }} />
+        <StartScreen cfg={cfg} set={set} onStart={(quick) => { setStarted(true); setStep(quick ? STEPS.findIndex((s) => s.id === "negocio") : 0); }} />
       </div>
     );
   }
@@ -167,7 +169,7 @@ export default function Builder() {
       case "secciones": return <SectionsStep {...stepProps} />;
       case "botones": return <ButtonsStep {...stepProps} />;
       case "imagenes": return <ImagesStep {...stepProps} store={store} />;
-      case "negocio": return <BusinessStep {...stepProps} store={store} />;
+      case "negocio": return <BusinessStep {...stepProps} store={store} stellaDoc={stellaDoc} setStellaDoc={setStellaDoc} />;
       default: return <ReviewStep cfg={cfg} store={store} submit={sendRequest} state={submit} />;
     }
   })();

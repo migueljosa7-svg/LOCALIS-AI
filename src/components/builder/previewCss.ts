@@ -131,6 +131,52 @@ export const PREVIEW_CSS = `
 .bp .sticky{position:sticky;bottom:0;z-index:6;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:10px 14px;background:color-mix(in srgb,var(--c-bg) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid color-mix(in srgb,var(--c-text) 12%,transparent)}
 .bp .toast{position:sticky;bottom:72px;z-index:8;margin:0 auto;width:max-content;max-width:calc(100% - 32px);background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
 
+/* Animaciones de entrada (plantillas animadas) */
+.bp[data-anim] .rv{transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.bp[data-anim="suave"] .rv:not(.in){opacity:0;transform:translateY(24px)}
+.bp[data-anim="deslizar"] .rv:not(.in){opacity:0;transform:translateX(-40px)}
+.bp[data-anim="zoom"] .rv:not(.in){opacity:0;transform:scale(.94)}
+.bp[data-anim="escalonada"] .rv:not(.in){opacity:0}
+.bp[data-anim="escalonada"] .rv .grid>*,.bp[data-anim="escalonada"] .rv .gal>*{transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.bp[data-anim="escalonada"] .rv:not(.in) .grid>*,.bp[data-anim="escalonada"] .rv:not(.in) .gal>*{opacity:0;transform:translateY(30px)}
+.bp[data-anim="escalonada"] .rv .grid>:nth-child(2),.bp[data-anim="escalonada"] .rv .gal>:nth-child(2){transition-delay:.09s}
+.bp[data-anim="escalonada"] .rv .grid>:nth-child(3),.bp[data-anim="escalonada"] .rv .gal>:nth-child(3){transition-delay:.18s}
+.bp[data-anim="escalonada"] .rv .grid>:nth-child(4),.bp[data-anim="escalonada"] .rv .gal>:nth-child(4){transition-delay:.27s}
+.bp[data-anim="escalonada"] .rv .grid>:nth-child(n+5),.bp[data-anim="escalonada"] .rv .gal>:nth-child(n+5){transition-delay:.36s}
+.bp[data-anim]:not([data-anim="ninguna"]) .hero h1{animation:bpRise .9s cubic-bezier(.2,.7,.2,1) both}
+.bp[data-anim]:not([data-anim="ninguna"]) .hero .lead{animation:bpRise .9s .12s cubic-bezier(.2,.7,.2,1) both}
+.bp[data-anim]:not([data-anim="ninguna"]) .hero .btns{animation:bpRise .9s .24s cubic-bezier(.2,.7,.2,1) both}
+.bp[data-anim]:not([data-anim="ninguna"]) .hero .pic{animation:bpPop 1s .1s cubic-bezier(.2,.7,.2,1) both}
+.bp[data-anim]:not([data-anim="ninguna"]) .card{transition:transform .25s ease,box-shadow .25s ease}
+.bp[data-anim]:not([data-anim="ninguna"]) .card:hover{transform:translateY(-4px);box-shadow:0 14px 30px -14px color-mix(in srgb,var(--c-primary) 55%,transparent)}
+@keyframes bpRise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes bpPop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+
+/* Efectos de fondo de la portada */
+.bp .hero{position:relative;overflow:hidden;isolation:isolate}
+.bp .hero>.wrap{position:relative;z-index:1}
+.bp .fx{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bp .hero.l-imagen .fx{z-index:0;mix-blend-mode:screen}
+.bp .fx i{position:absolute;display:block;border-radius:50%}
+.bp .fx-degradado{background:linear-gradient(120deg,color-mix(in srgb,var(--c-primary) 24%,transparent),color-mix(in srgb,var(--c-secondary) 24%,transparent),color-mix(in srgb,var(--c-primary) 8%,transparent),color-mix(in srgb,var(--c-secondary) 22%,transparent));background-size:300% 300%;animation:bpGrad 12s ease infinite}
+.bp .fx-aurora i{width:62%;height:150%;top:-30%;filter:blur(48px);opacity:.55}
+.bp .fx-aurora i:nth-child(1){left:-12%;background:radial-gradient(closest-side,var(--c-primary),transparent);animation:bpDrift 14s ease-in-out infinite alternate}
+.bp .fx-aurora i:nth-child(2){left:45%;background:radial-gradient(closest-side,var(--c-secondary),transparent);animation:bpDrift 18s ease-in-out infinite alternate-reverse}
+.bp .fx-aurora i:nth-child(3){left:20%;top:40%;width:40%;height:90%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c-primary) 60%,var(--c-secondary)),transparent);animation:bpDrift 22s ease-in-out infinite alternate}
+.bp .fx-orbes i{background:color-mix(in srgb,var(--c-primary) 22%,transparent);border:1px solid color-mix(in srgb,var(--c-primary) 30%,transparent)}
+.bp .fx-orbes i:nth-child(1){width:180px;height:180px;right:6%;top:12%;animation:bpFloat 9s ease-in-out infinite}
+.bp .fx-orbes i:nth-child(2){width:90px;height:90px;left:4%;bottom:10%;background:color-mix(in srgb,var(--c-secondary) 25%,transparent);animation:bpFloat 11s ease-in-out infinite reverse}
+.bp .fx-orbes i:nth-child(3){width:46px;height:46px;left:46%;top:8%;animation:bpFloat 8s 1s ease-in-out infinite}
+.bp .fx-brillo{background:linear-gradient(105deg,transparent 38%,color-mix(in srgb,var(--c-primary) 30%,transparent) 50%,transparent 62%);background-size:260% 100%;animation:bpShine 6s linear infinite}
+@keyframes bpGrad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes bpDrift{from{transform:translate(0,0) scale(1)}to{transform:translate(12%,8%) scale(1.15)}}
+@keyframes bpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+@keyframes bpShine{from{background-position:130% 0}to{background-position:-130% 0}}
+@media (prefers-reduced-motion: reduce){
+  .bp .rv,.bp .rv *{transition:none!important;opacity:1!important;transform:none!important}
+  .bp .hero *,.bp .fx,.bp .fx i{animation:none!important}
+}
+
 /* Adaptación según el ancho del dispositivo simulado */
 @container bp (max-width: 980px){
   .bp .nav{display:none}

@@ -5,6 +5,9 @@ import { LIMITS, MAX_FILE_BYTES, MAX_TOTAL_BYTES, sanitizeConfig, sniffImage, up
 import { summarize, techBrief } from "./summary";
 import { validateLead } from "@/lib/lead";
 import type { UploadMeta } from "./store";
+import { designDossier } from "./dossier";
+import { buildDocx, docxToText, looksLikeZip, MAX_DOCX_BYTES } from "@/lib/docx/docx";
+import { dossierBlocks, extractFromText, type FichaDraft } from "@/lib/stella/ingest";
 
 export interface RequestDeps {
   /** huella no reversible de la IP */
@@ -16,6 +19,8 @@ export interface RequestDeps {
   notify(l: { businessName: string; sector: string; contactName: string; phone: string; email: string; source: string; details: string; prompt: string }): Promise<{ notified: boolean }>;
   markNotified(leadId: string): Promise<void>;
   linkLead(designId: string, leadId: string): Promise<void>;
+  /** Crea el borrador de Stella (desactivado) cuando el cliente la pide. Opcional. */
+  createStellaDraft?(fields: FichaDraft, base: { name: string; notes: string }): Promise<{ ok: boolean; id?: string }>;
   newId(): string;
   siteUrl: string;
 }
@@ -110,11 +115,32 @@ export async function handleDesignRequest(deps: RequestDeps, req: DesignIncoming
     if (await deps.uploadImage(path, bytes, type.mime)) stored.push({ id, name: cfg0.images.find((i) => i.id === id)?.name ?? id, path, mime: type.mime, bytes: bytes.length });
     else lost++;
   }
-  const cfg = dropMissingUploads(cfg0, new Set(stored.map((u) => u.id)));
+  let cfg = dropMissingUploads(cfg0, new Set(stored.map((u) => u.id)));
+
+  // Stella: el Word que adjunta el cliente se lee y se suma a su información; después se genera el dossier en
+  // Word con TODO lo que ha rellenado y Stella «se lo traga» (se lee ese mismo Word) para crear su borrador.
+  let stellaNote = "";
+  if (cfg.wants.stella) {
+    const doc = req.form.get("file_stella");
+    if (doc instanceof File && doc.size > 0 && doc.size <= MAX_DOCX_BYTES) {
+      const bytes = new Uint8Array(await doc.arrayBuffer());
+      const txt = looksLikeZip(bytes) ? docxToText(bytes) : /^text\//.test(doc.type) || /\.txt$/i.test(doc.name) ? new TextDecoder().decode(bytes) : null;
+      if (txt?.trim()) cfg = { ...cfg, wants: { ...cfg.wants, stellaInfo: [cfg.wants.stellaInfo, txt.trim()].filter(Boolean).join("\n\n").slice(0, 12_000) } };
+      else stellaNote = "⚠ El Word adjunto para Stella no se pudo leer: pídeselo por WhatsApp.";
+    }
+    if (deps.createStellaDraft) {
+      const name = cfg.business.name || lead.businessName;
+      const docx = buildDocx(dossierBlocks(designDossier({ ...cfg, business: { ...cfg.business, name } }, { contactEmail: lead.email, reference: designId })), { title: `Dossier para Stella · ${name}` });
+      const swallowed = extractFromText(docxToText(docx) ?? "");
+      const r = await deps.createStellaDraft(swallowed.fields, { name, notes: `[borrador automático] Creado desde «Diseña tu web» (diseño ${designId.slice(0, 8)}, ${lead.contactName}, ${lead.email}). Revisar con el cliente antes de activar.` });
+      stellaNote = [stellaNote, r.ok && r.id ? `Stella: borrador creado → ${deps.siteUrl}/admin/stella/${r.id}` : "Stella: no se pudo crear el borrador (¿falta supabase/stella.sql?). El dossier en Word está en la ficha del diseño."].filter(Boolean).join("\n");
+    }
+  }
 
   const design = await deps.insertDesign({ id: designId, config: cfg, uploads: stored, ipHash });
   const adminUrl = design.ok ? `${deps.siteUrl}/admin/diseno/${designId}` : undefined;
   let details = summarize(cfg, adminUrl);
+  if (stellaNote) details = `${details}\n${stellaNote}`.slice(0, 1200);
   if (lost) details = `${details}\n⚠ ${lost} imagen(es) del cliente no se pudieron guardar: pídelas por WhatsApp.`.slice(0, 1200);
   if (!design.ok) details = `${details}\n⚠ El diseño completo no se guardó en la base de datos; está en el prompt técnico.`.slice(0, 1200);
   const prompt = techBrief(cfg);

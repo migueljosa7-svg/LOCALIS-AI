@@ -1,7 +1,7 @@
 // Resúmenes legibles de una configuración: texto corto para el lead y briefing técnico para construir la web.
 import { estimate, euro, KIND_LABEL } from "./estimate";
 import {
-  ACTIONS, FONTS, HEADERS, HEROES, POSITIONS, SECTION_DEFS, SECTORS, TEMPLATES, PAGE_TYPES, buttonPending, enabledSections,
+  ACTIONS, ANIMATIONS, FONTS, HEADERS, HERO_FX, HEROES, POSITIONS, SECTION_DEFS, SECTORS, TEMPLATES, PAGE_TYPES, buttonPending, enabledSections,
   type SiteConfig,
 } from "./model";
 
@@ -16,6 +16,7 @@ export function summarize(cfg: SiteConfig, adminUrl?: string): string {
     `Web: ${label(TEMPLATES, cfg.template)} · ${label(SECTORS, cfg.business.sector)} · ${label(PAGE_TYPES, cfg.pageType)} (${est.pages} páginas)`,
     `Colores: ${cfg.theme.palette === "custom" ? "personalizados" : cfg.theme.palette} (principal ${cfg.theme.colors.primary}, fondo ${cfg.theme.colors.background})`,
     `Tipografías: ${label(FONTS, cfg.theme.fontHeading)} + ${label(FONTS, cfg.theme.fontBody)}`,
+    `Animación: ${label(ANIMATIONS, cfg.theme.animation)} · Portada: ${label(HERO_FX, cfg.theme.heroFx)}`,
     `Secciones: ${on.map((s) => SECTION_DEFS[s].label).join(" → ")}`,
     `Botones (${cfg.buttons.length}): ${cfg.buttons.map((b) => `«${b.label}»`).join(", ") || "ninguno"}`,
     `Imágenes: ${uploads} propias, ${cfg.images.length - uploads} de ejemplo`,
@@ -42,11 +43,14 @@ export function techBrief(cfg: SiteConfig): string {
   if (b.services.length) out.push("Servicios: " + b.services.map((s) => `${s.name}${s.price ? ` (${s.price})` : ""}${s.desc ? ` — ${s.desc}` : ""}`).join(" | "));
   out.push("");
   out.push("== Diseño elegido ==");
-  out.push(`Plantilla: ${label(TEMPLATES, cfg.template)} · Páginas: ${est.pages}`);
+  const tpl = TEMPLATES.find((t) => t.id === cfg.template);
+  out.push(`Plantilla: ${label(TEMPLATES, cfg.template)}${tpl?.premium ? " (premium, animada)" : ""} · Páginas: ${est.pages}`);
   const c = cfg.theme.colors;
   out.push(`Colores: principal ${c.primary} · secundario ${c.secondary} · fondo ${c.background} · texto ${c.text} · tarjetas ${c.card} · botones ${c.button}`);
   out.push(`Tipografías: títulos ${label(FONTS, cfg.theme.fontHeading)} (${cfg.theme.headingWeight}, escala ${cfg.theme.headingScale}) · texto ${label(FONTS, cfg.theme.fontBody)} (${cfg.theme.textSize})`);
   out.push(`Cabecera: ${label(HEADERS, cfg.theme.header)} · Portada: ${label(HEROES, cfg.theme.hero)} · Esquinas: ${cfg.theme.radius}`);
+  out.push(`Animación de secciones: ${label(ANIMATIONS, cfg.theme.animation)} — ${ANIMATIONS.find((a) => a.id === cfg.theme.animation)?.brief ?? ""} Respetar prefers-reduced-motion.`);
+  out.push(`Efecto de portada: ${label(HERO_FX, cfg.theme.heroFx)} — ${HERO_FX.find((a) => a.id === cfg.theme.heroFx)?.brief ?? ""}`);
   out.push("Secciones en orden: " + cfg.sections.map((s) => `${SECTION_DEFS[s.id].label}${s.enabled ? "" : " (desactivada)"}`).join(" → "));
   out.push("Botones:");
   for (const bt of cfg.buttons) {
@@ -59,7 +63,10 @@ export function techBrief(cfg: SiteConfig): string {
   out.push("== Presupuesto orientativo (no vinculante) ==");
   for (const l of est.lines) out.push(`  [${KIND_LABEL[l.kind]}] ${l.label}${l.amount !== undefined ? `: ${euro(l.amount)}` : ""}${l.detail ? ` — ${l.detail}` : ""}`);
   out.push(`Precio de referencia: ${est.priceLabel}. El presupuesto final se ajusta al proyecto.`);
-  if (cfg.wants.stella) out.push("Quiere Stella (asistente con IA) en su web: presupuestar aparte.");
+  if (cfg.wants.stella) {
+    out.push("Quiere Stella (asistente con IA) en su web: presupuestar aparte. Se ha generado su dossier en Word y un BORRADOR de ficha de Stella (desactivado) en /admin/stella.");
+    if (cfg.wants.stellaInfo) out.push(`Información para Stella: ${cfg.wants.stellaInfo.slice(0, 1500)}`);
+  }
   if (cfg.comments) out.push(`\nComentarios del cliente: ${cfg.comments}`);
   out.push("\nAviso: imágenes de ejemplo = marcadores. No publicar nada sin revisión y aprobación del cliente.");
   return out.join("\n").slice(0, 7900);

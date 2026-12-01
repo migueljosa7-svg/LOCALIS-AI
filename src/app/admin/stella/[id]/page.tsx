@@ -129,9 +129,17 @@ export default async function BusinessPage({ params, searchParams }: { params: P
           <p className="mt-2 text-sm text-amber-200">No se puede generar el enlace: falta la clave de Supabase o STELLA_SIGNING_SECRET.</p>
         )}
         <p className="mt-2 text-xs text-muted">Envíaselo tú por WhatsApp o email. LOCALIS no envía nada por su cuenta.</p>
-        <Link href={`/admin/stella/nuevo?clonar=${b.id}`} className="mt-3 inline-flex min-h-[44px] items-center text-sm text-cyan-300 underline">
-          Duplicar esta ficha para otro negocio del mismo sector
-        </Link>
+        <div className="mt-3 flex flex-wrap gap-x-5">
+          <Link href={`/admin/stella/nuevo?clonar=${b.id}`} className="inline-flex min-h-[44px] items-center text-sm text-cyan-300 underline">
+            Duplicar esta ficha para otro negocio del mismo sector
+          </Link>
+          <a href={`/api/admin/dossier?negocio=${b.id}`} className="inline-flex min-h-[44px] items-center text-sm text-cyan-300 underline" data-testid="dossier-word">
+            Descargar la ficha en Word (para enviarla o corregirla)
+          </a>
+          <Link href={`/admin/empresas#${b.id}`} className="inline-flex min-h-[44px] items-center text-sm text-cyan-300 underline">
+            Panel de la empresa y reparto con GPS
+          </Link>
+        </div>
       </section>
 
       <section aria-labelledby="uso-h" className="rounded-2xl border border-white/10 p-4">

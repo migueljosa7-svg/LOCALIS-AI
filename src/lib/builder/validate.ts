@@ -1,7 +1,7 @@
 // Saneado estricto de la configuración que llega al servidor. Nada que venga del navegador se guarda sin pasar
 // por aquí: listas blancas para cada opción, textos acotados y colores solo #rrggbb. Nunca lanza.
 import {
-  ACTIONS, FONTS, HEADERS, HEROES, INTERESTS, PALETTES, POSITIONS, SECTION_DEFS, SECTORS, TEMPLATES, PAGE_TYPES, defaultConfig,
+  ACTIONS, ANIMATIONS, FONTS, HEADERS, HERO_FX, HEROES, INTERESTS, PALETTES, POSITIONS, SECTION_DEFS, SECTORS, TEMPLATES, PAGE_TYPES, defaultConfig,
   sectionsFor,
   type BuilderButton, type ButtonAction, type ButtonPosition, type ButtonShape, type ButtonStyle, type CarouselStyle, type GalleryLayout, type ImageRef,
   type SectionId, type SectionState, type SiteConfig,
@@ -118,6 +118,8 @@ export function sanitizeConfig(raw: unknown): SiteConfig | null {
       radius: oneOf(theme.radius, ["recto", "suave", "redondo"] as const, "suave"),
       header: oneOf(theme.header, HEADERS.map((h) => h.id), d.theme.header),
       hero: oneOf(theme.hero, HEROES.map((h) => h.id), d.theme.hero),
+      animation: oneOf(theme.animation, ANIMATIONS.map((x) => x.id), d.theme.animation),
+      heroFx: oneOf(theme.heroFx, HERO_FX.map((x) => x.id), d.theme.heroFx),
     },
     sections,
     buttons,
@@ -130,7 +132,7 @@ export function sanitizeConfig(raw: unknown): SiteConfig | null {
       autoplay: isObj(raw.carousel) ? bool(raw.carousel.autoplay) : true,
       ids: ids(isObj(raw.carousel) ? raw.carousel.ids : [], 12),
     },
-    wants: { stella: isObj(raw.wants) ? bool(raw.wants.stella) : false, interests },
+    wants: { stella: isObj(raw.wants) ? bool(raw.wants.stella) : false, interests, stellaInfo: isObj(raw.wants) ? str(raw.wants.stellaInfo, 4000) : "" },
     comments: str(raw.comments, 1500),
   };
 }
