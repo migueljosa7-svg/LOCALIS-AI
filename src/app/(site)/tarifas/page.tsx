@@ -255,7 +255,7 @@ export default function TarifasPage() {
               </li>
             </ol>
             <p className="mt-6 text-sm text-muted">
-              Reparto con GPS, citas y reservas con calendario, WhatsApp automático, facturación y tienda online con pagos aparecen en la web como demostración o están en desarrollo: no se incluyen en ningún presupuesto hasta que estén terminados y probados.
+              El reparto con GPS propio y el panel de empresa están en piloto (precio a medida, hablándolo antes). Citas y reservas con calendario, WhatsApp automático, facturación y tienda online con pagos están en desarrollo: no se incluyen en ningún presupuesto hasta que estén terminados y probados.
             </p>
           </div>
         </div>

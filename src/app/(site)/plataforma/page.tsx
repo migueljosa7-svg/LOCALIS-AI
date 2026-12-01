@@ -62,7 +62,7 @@ export default function PlataformaPage() {
       <PlatformApartado
         icon={MapPin}
         title="GPS y reparto: reparte con tu gente, sin intermediarios"
-        status="En desarrollo · hoy es una demostración"
+        status="Piloto · ya disponible para las primeras empresas"
         tone="wip"
         lead="Un módulo pensado para negocios que reparten ellos mismos: tú organizas los pedidos y tu cliente ve por dónde va el suyo."
         benefits={[
@@ -70,26 +70,26 @@ export default function PlataformaPage() {
           { icon: Route, title: "Rutas claras para tu equipo", text: "Cada repartidor ve sus pedidos y la ruta, sin llamadas ni mensajes sueltos." },
           { icon: Navigation, title: "Seguimiento para tu cliente", text: "Un enlace para ver el estado del pedido en un mapa, sin descargar nada." },
         ]}
-        real={["Botón «Cómo llegar» y mapa de Google en tu web: gratis y sin claves."]}
+        real={["Panel propio de tu empresa con tus repartidores en el mapa y tus pedidos en directo.", "App web para el repartidor (sin instalar nada) que comparte su GPS y marca las entregas.", "Enlace de seguimiento para tu cliente con el mapa y el tiempo estimado de llegada."]}
         demo={["Simulación con repartidores, rutas y pedidos ficticios para ver cómo funcionará."]}
-        missing={["Seguimiento GPS real de repartidores y enlace de seguimiento para el cliente.", "No se contrata ni se cobra todavía."]}
+        missing={["Optimización automática de rutas y cobro en la entrega: todavía no.", "Se activa en piloto hablando antes contigo; el precio se ajusta a tu volumen."]}
       />
     ),
     panel: (
       <PlatformApartado
         icon={LayoutDashboard}
         title="Panel de control: tu actividad en una sola pantalla"
-        status="En desarrollo · todavía no se puede contratar"
+        status="Piloto · un panel privado para cada empresa"
         tone="wip"
-        lead="Estamos diseñando una pantalla donde ver de un vistazo los contactos y solicitudes que te llegan desde tu web. Hoy es una maqueta con datos ficticios: no existe un panel de acceso para clientes."
+        lead="Cada empresa tiene su propio panel privado: sus pedidos y repartidores en el mapa, y los contactos que recoge Stella. La pantalla de abajo es una maqueta con datos ficticios para que te hagas una idea."
         benefits={[
           { icon: Inbox, title: "Todo en un sitio", text: "Contactos, solicitudes y actividad juntos, en lugar de repartidos entre correos y mensajes." },
           { icon: BarChart3, title: "Ver qué funciona", text: "De dónde llegan tus contactos y cuántos atiendes, para decidir con datos." },
           { icon: ShieldCheck, title: "Sin perder ninguno", text: "Un listado ordenado para que ninguna solicitud se quede sin respuesta." },
         ]}
-        real={["Hoy cada contacto de tu web te llega por email y puedes escribirnos por WhatsApp para cualquier cambio."]}
+        real={["Panel privado por empresa con reparto en directo y los contactos de Stella.", "Cada contacto de tu web te llega también por email."]}
         demo={["La pantalla de abajo es una maqueta con ventas, citas y facturas de ejemplo; no son datos de nadie."]}
-        missing={["Acceso con usuario para clientes, métricas, agenda y facturación.", "Te avisaremos cuando exista; hasta entonces no se vende."]}
+        missing={["Métricas de ventas, agenda y facturación: todavía no.", "El acceso es por enlace privado; el acceso con usuario y contraseña llegará más adelante."]}
       />
     ),
   };

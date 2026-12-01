@@ -12,5 +12,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
   if (pathname?.startsWith("/prueba-stella")) return null;
   // Panel interno: sin analítica, cookies de la web pública ni botones flotantes (taparían los controles y no aplican).
   if (pathname === "/admin" || pathname?.startsWith("/admin/")) return null;
+  // Panel de empresa, app del repartidor y seguimiento del cliente final: son de la EMPRESA cliente, sin nuestra analítica ni botones.
+  if (/^\/(panel|reparto|seguimiento)\//.test(pathname ?? "")) return null;
   return <>{children}</>;
 }

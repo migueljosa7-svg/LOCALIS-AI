@@ -20,6 +20,9 @@ export async function startSupabase(root) {
   const db = new PGlite();
   await db.exec("create role anon nologin; create role authenticated nologin; create role service_role nologin;");
   await db.exec(fs.readFileSync(path.join(root, "supabase/stella.sql"), "utf8"));
+  // Reparto con GPS y panel de empresa (si existe en esta rama).
+  const fleetSql = path.join(root, "supabase/reparto.sql");
+  if (fs.existsSync(fleetSql)) await db.exec(fs.readFileSync(fleetSql, "utf8").replace(/create extension if not exists pgcrypto;/i, ""));
   const schema = fs.readFileSync(path.join(root, "supabase/schema.sql"), "utf8").replace(/create extension if not exists pgcrypto;/i, "");
   await db.exec(schema);
   // Tabla de diseños del configurador (si existe en esta rama) con un «storage» mínimo simulado.
@@ -86,22 +89,43 @@ export async function startSupabase(root) {
       const params = [];
       let order = "";
       let limit = "";
+      let onConflict = "";
+      // Filtros de PostgREST que usa la web: eq, gte, lte, in.(…), is.(true|false|null) y or=(…).
+      const OPS = { eq: "=", gte: ">=", lte: "<=", gt: ">", lt: "<" };
+      const cond = (k, v) => {
+        if (!t[k]) throw new Error("filtro " + k);
+        let m = v.match(/^(eq|gte|lte|gt|lt)\.(.*)$/);
+        if (m) { params.push(m[2]); return `${k} ${OPS[m[1]]} $${params.length}::${cast(t[k])}`; }
+        m = v.match(/^in\.\((.*)\)$/);
+        if (m) return `${k} in (${m[1].split(",").map((it) => { params.push(it); return `$${params.length}::${cast(t[k])}`; }).join(",")})`;
+        m = v.match(/^is\.(true|false|null)$/);
+        if (m) return `${k} is ${m[1]}`;
+        throw new Error("filtro " + k);
+      };
+      const splitTop = (str) => { const out = []; let depth = 0, cur = ""; for (const ch of str) { if (ch === "(") depth++; if (ch === ")") depth--; if (ch === "," && depth === 0) { out.push(cur); cur = ""; } else cur += ch; } if (cur) out.push(cur); return out; };
       for (const [k, v] of url.searchParams) {
         if (k === "select") continue;
+        if (k === "on_conflict") { if (!ident.test(v)) throw new Error("on_conflict"); onConflict = v; continue; }
+        if (k === "or") {
+          const parts = splitTop(v.replace(/^\(|\)$/g, "")).map((part) => { const i = part.indexOf("."); return cond(part.slice(0, i), part.slice(i + 1)); });
+          where.push(`(${parts.join(" or ")})`);
+          continue;
+        }
         if (k === "order") {
           order = " order by " + v.split(",").map((o) => { const [c, d] = o.split("."); if (!ident.test(c)) throw new Error("order"); return `${c} ${d === "desc" ? "desc" : "asc"}`; }).join(", ");
           continue;
         }
         if (k === "limit") { limit = ` limit ${parseInt(v, 10)}`; continue; }
-        const mm = v.match(/^(eq|gte)\.(.*)$/);
-        if (!mm || !t[k]) throw new Error("filtro " + k);
-        params.push(mm[2]);
-        where.push(`${k} ${mm[1] === "eq" ? "=" : ">="} $${params.length}::${cast(t[k])}`);
+        where.push(cond(k, v));
       }
       const w = where.length ? " where " + where.join(" and ") : "";
       if (req.method === "GET") {
         const r = await db.query(`select * from public.${target}${w}${order}${limit}`, params);
         return send(200, r.rows);
+      }
+      if (req.method === "DELETE") {
+        await db.query(`DELETE FROM public.${target}${w}`, params);
+        return send(204, undefined);
       }
       const data = body ? JSON.parse(body) : {};
       const cols = Object.keys(data);
@@ -109,7 +133,8 @@ export async function startSupabase(root) {
       const ret = (req.headers.prefer ?? "").includes("return=representation");
       if (req.method === "POST") {
         const ps = cols.map((c) => val(data[c], t[c]));
-        const r = await db.query(`insert into public.${target} (${cols.join(",")}) values (${cols.map((c, i) => `$${i + 1}::${cast(t[c])}`).join(",")}) returning *`, ps);
+        const upsert = onConflict && (req.headers.prefer ?? "").includes("merge-duplicates") ? ` on conflict (${onConflict}) do update set ${cols.filter((c) => c !== onConflict).map((c) => `${c} = excluded.${c}`).join(",")}` : "";
+        const r = await db.query(`insert into public.${target} (${cols.join(",")}) values (${cols.map((c, i) => `$${i + 1}::${cast(t[c])}`).join(",")})${upsert} returning *`, ps);
         return send(201, ret ? r.rows : undefined);
       }
       if (req.method === "PATCH") {

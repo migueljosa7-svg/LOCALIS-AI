@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, Polyline, Marker } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { TILE_ATTRIBUTION, TILE_URL, TILES_ARE_DEFAULT } from "@/lib/mapTiles";
 import { DEMO_ROUTE, DEMO_DEST, interpolateRoute, type LngLat } from "@/lib/routes";
 
 const driverIcon = L.divIcon({
@@ -74,7 +75,7 @@ export default function LiveMap({
   );
 
   return (
-    <div ref={wrapRef} className="map-container rounded-xl overflow-hidden border border-border" style={{ height, minHeight: height }}>
+    <div ref={wrapRef} className={"map-container rounded-xl overflow-hidden border border-border" + (TILES_ARE_DEFAULT ? " map-dark" : "")} style={{ height, minHeight: height }}>
       <MapContainer
         center={center}
         zoom={15}
@@ -85,11 +86,7 @@ export default function LiveMap({
         attributionControl
         style={{ height: "100%", width: "100%" }}
       >
-        <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-          subdomains="abcd"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-        />
+        <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />
         <Polyline
           positions={DEMO_ROUTE}
           pathOptions={{ color: "#00F2FE", weight: 4, opacity: 0.75, dashArray: "8 10" }}

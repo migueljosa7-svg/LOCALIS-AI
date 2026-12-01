@@ -11,6 +11,7 @@ const ITEMS = [
   { href: "/admin/proyectos", label: "Proyectos y webs", match: (p: string) => p.startsWith("/admin/proyectos") },
   { href: "/admin/diseno", label: "Diseños y configurador", match: (p: string) => p.startsWith("/admin/diseno") },
   { href: "/admin/stella", label: "Stella", match: (p: string) => p.startsWith("/admin/stella") },
+  { href: "/admin/empresas", label: "Empresas y reparto", match: (p: string) => p.startsWith("/admin/empresas") },
   { href: "/admin/consumo", label: "Consumo y límites", match: (p: string) => p.startsWith("/admin/consumo") },
   { href: "/admin/entorno", label: "Entorno", match: (p: string) => p.startsWith("/admin/entorno") },
   { href: "/admin/configuracion", label: "Configuración", match: (p: string) => p.startsWith("/admin/configuracion") },

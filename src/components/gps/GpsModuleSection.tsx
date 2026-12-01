@@ -52,7 +52,7 @@ export default function GpsModuleSection() {
     <section id="reparto-demo" aria-labelledby="gps-title" className="cv-auto section-band relative w-full py-20 lg:py-28">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <span className="eyebrow mb-5">Demostración · Módulo GPS en desarrollo</span>
+          <span className="eyebrow mb-5">Demostración · Reparto con GPS propio (piloto)</span>
           <h2 id="gps-title" className="mt-4 font-display font-bold text-3xl sm:text-4xl lg:text-5xl leading-tight">
             Así funcionará el reparto propio, <span className="gradient-text">con tus repartidores</span> y sin comisiones
           </h2>

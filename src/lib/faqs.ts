@@ -76,7 +76,7 @@ export const FAQS: FaqItem[] = [
     id: "faq10",
     question: "¿Puedo tener reservas online, pedidos o seguimiento de repartos?",
     answer:
-      "Todavía no. Las citas con calendario, los pedidos online, el WhatsApp automático, la facturación y el seguimiento GPS de repartos están en desarrollo y no se pueden contratar hoy. Las demostraciones que ves en la web explican cómo serían. En cuanto estén listos y probados te lo comunicaremos.",
+      "El reparto con GPS propio ya funciona en piloto: tu panel con los repartidores en el mapa, una app web para el repartidor y un enlace de seguimiento para tu cliente. Las citas con calendario, los pedidos online, el WhatsApp automático y la facturación siguen en desarrollo y no se pueden contratar hoy.",
     category: "Plataforma",
   },
   {

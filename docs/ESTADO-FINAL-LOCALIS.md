@@ -1,5 +1,7 @@
 # Estado final de LOCALIS AI · rama `integracion/stella-configurador` · 24-nov-2026
 
+> **Actualización (1-dic-2026):** panel privado por empresa, **reparto con GPS propio** (app web del repartidor, mapa en directo, seguimiento para el cliente), **Stella lee texto y Word** (y «Diseña tu web» genera el dossier en Word y un borrador de Stella), **6 plantillas premium animadas** y la IA lista para «enchufar». Mapas cambiados a OpenStreetMap (CARTO exige clave). Guía: **`docs/REPARTO-PANEL-Y-WORD.md`** · SQL nuevo: `supabase/reparto.sql`.
+
 > **Actualización (24-nov-2026):** precios de referencia (fuente única `src/lib/pricing.ts`), textos y Aviso legal corregidos. Para publicar y poner en marcha: **`docs/PUBLICAR-Y-PUESTA-EN-MARCHA.md`**. Resultados vigentes: 94 unitarias, E2E configurador 109, SEO 158, Stella 108, auditoría 49, producto 64; Lighthouse en local: escritorio 100 y móvil 97–100.
 
 > Este documento describe lo que existe y lo que se ha comprobado de verdad. Lo que no se ha podido comprobar está marcado como tal.
