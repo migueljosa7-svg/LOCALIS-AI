@@ -174,7 +174,7 @@ try {
     await pg.getByRole("tab", { name: /Panel de control/ }).click();
     check("[plataforma] la pestaña «Panel de control» muestra solo ese apartado", JSON.stringify(await visible()) === '["panel-panel"]');
     const panelText = await pg.locator("#panel-panel").innerText();
-    check("[plataforma] el panel dice claramente que es una maqueta y que no existe un panel de acceso para clientes", /maqueta/i.test(panelText) && /no existe un panel de acceso para clientes/.test(panelText));
+    check("[plataforma] el panel dice claramente que la imagen es una maqueta y que el acceso es por enlace privado por empresa", /maqueta/i.test(panelText) && /panel privado/i.test(panelText) && /enlace privado/i.test(panelText));
     await pg.goto(BASE + "/plataforma#panel", { waitUntil: "networkidle" });
     check("[plataforma] el enlace /plataforma#panel abre directamente el panel", JSON.stringify(await visible()) === '["panel-panel"]');
     await pg.goto(BASE + "/plataforma#reparto", { waitUntil: "networkidle" });
