@@ -182,6 +182,23 @@ export async function listOpportunityKeys(): Promise<Result<{ company: string; l
   return rest<{ company: string; locality: string }[]>("opportunities?select=company,locality&limit=20000");
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const idList = (ids: string[]) => ids.filter((x) => UUID_RE.test(x)).slice(0, 500);
+
+/** Borra oportunidades por id (solo ids válidos, máx. 500 por llamada). */
+export async function deleteOpportunities(ids: string[]): Promise<Result<null>> {
+  const list = idList(ids);
+  if (!list.length) return { ok: true, data: null };
+  return rest<null>(`opportunities?id=in.(${list.join(",")})`, { method: "DELETE" });
+}
+
+/** Cambia el estado de varias oportunidades a la vez. */
+export async function setOpportunitiesStatus(ids: string[], status: OppStatus): Promise<Result<null>> {
+  const list = idList(ids);
+  if (!list.length || !OPP_STATUSES.includes(status)) return { ok: true, data: null };
+  return rest<null>(`opportunities?id=in.(${list.join(",")})`, { method: "PATCH", body: JSON.stringify({ status, updated_at: new Date().toISOString() }) });
+}
+
 /** Inserta oportunidades nuevas. Si alguna ya existiera (misma empresa y localidad), la base de datos la ignora. */
 export async function insertOpportunities(rows: object[]): Promise<Result<null>> {
   for (let i = 0; i < rows.length; i += 200) {

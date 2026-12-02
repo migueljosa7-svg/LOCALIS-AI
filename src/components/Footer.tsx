@@ -10,7 +10,7 @@ const COLUMNS = [
     title: "Plataforma",
     links: [
       { label: "Stella, asistente con IA", href: "/plataforma#stella" },
-      { label: "GPS y reparto", href: "/plataforma#gps" },
+      { label: "Reparto sin comisiones", href: "/reparto-sin-comisiones" },
       { label: "Panel de control", href: "/plataforma#panel" },
       { label: "Diseña tu web", href: "/disena-tu-web" },
     ],
@@ -19,6 +19,7 @@ const COLUMNS = [
     title: "Empresa",
     links: [
       { label: "Diseño web en Zaragoza", href: "/diseno-web-zaragoza" },
+      { label: "Webs para restaurantes", href: "/paginas-web-restaurantes-zaragoza" },
       { label: "Tarifas", href: "/tarifas" },
       { label: "Preguntas frecuentes", href: "/preguntas-frecuentes" },
       { label: "Contacto", href: "/contacto" },

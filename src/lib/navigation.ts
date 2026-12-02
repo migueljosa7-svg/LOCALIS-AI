@@ -8,6 +8,8 @@ export const ROUTES = {
   faq: "/preguntas-frecuentes",
   contacto: "/contacto",
   local: "/diseno-web-zaragoza",
+  restaurantes: "/paginas-web-restaurantes-zaragoza",
+  reparto: "/reparto-sin-comisiones",
 } as const;
 
 export interface NavItem {
@@ -48,6 +50,8 @@ export const INDEXABLE: { path: string; priority: number; changeFrequency: "week
   { path: ROUTES.tarifas, priority: 0.8, changeFrequency: "monthly" },
   { path: ROUTES.faq, priority: 0.7, changeFrequency: "monthly" },
   { path: ROUTES.contacto, priority: 0.7, changeFrequency: "monthly" },
+  { path: ROUTES.restaurantes, priority: 0.8, changeFrequency: "monthly" },
+  { path: ROUTES.reparto, priority: 0.8, changeFrequency: "monthly" },
 ];
 
 /** Enlaces antiguos de la web de una sola página (p. ej. «/#cita» en Google Business o anuncios). El «#» no llega al servidor: se redirige en el navegador. */

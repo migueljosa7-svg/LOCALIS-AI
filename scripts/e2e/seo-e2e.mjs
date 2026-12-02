@@ -37,7 +37,8 @@ try {
   check("[sitemap] responde 200 con XML", smRes.status === 200 && /<urlset/.test(sitemap));
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   const paths = urls.map((u) => new URL(u).pathname);
-  check("[sitemap] incluye las 7 páginas públicas", ["/", "/plataforma", "/disena-tu-web", "/tarifas", "/preguntas-frecuentes", "/contacto", "/diseno-web-zaragoza"].every((p) => paths.includes(p)), paths.join(","));
+  check("[sitemap] incluye las 9 páginas públicas", ["/", "/plataforma", "/disena-tu-web", "/tarifas", "/preguntas-frecuentes", "/contacto", "/diseno-web-zaragoza", "/paginas-web-restaurantes-zaragoza", "/reparto-sin-comisiones"].every((p) => paths.includes(p)), paths.join(","));
+  check("[sitemap] cada URL lleva fecha de modificación", (sitemap.match(/<lastmod>/g) ?? []).length === urls.length);
   check("[sitemap] no incluye páginas privadas ni legales (noindex)", !paths.some((p) => /admin|alta|stella|prueba|api|privacy|terms|cookies/.test(p)));
   check("[sitemap] sin URLs duplicadas", new Set(urls).size === urls.length);
   const siteOrigin = new URL(urls[0]).origin;

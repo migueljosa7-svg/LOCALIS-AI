@@ -18,7 +18,7 @@ const SERVICE = {
   name: "Diseño y creación de páginas web para negocios de Zaragoza y Aragón",
   serviceType: "Diseño web",
   provider: { "@id": `${SITE_URL}/#negocio` },
-  areaServed: [{ "@type": "City", name: "Zaragoza" }, { "@type": "AdministrativeArea", name: "Aragón" }],
+  areaServed: [...["Zaragoza", "Utebo", "Cuarte de Huerva", "Zuera", "Huesca", "Teruel"].map((name) => ({ "@type": "City", name })), { "@type": "AdministrativeArea", name: "Aragón" }],
   url: `${SITE_URL}/diseno-web-zaragoza`,
 };
 
@@ -50,6 +50,9 @@ export default function LocalPage() {
                 </li>
               ))}
             </ul>
+            <p className="mt-4 text-muted">
+              ¿Tienes un bar o restaurante? Mira las <Link href={ROUTES.restaurantes} className="text-cyan-300 underline">páginas web para restaurantes en Zaragoza</Link>. ¿Repartes con tu propia gente? Conoce el <Link href={ROUTES.reparto} className="text-cyan-300 underline">reparto a domicilio sin comisiones</Link>.
+            </p>
           </section>
 
           <section aria-labelledby="por-que">

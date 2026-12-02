@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { insertOpportunities, listOpportunityKeys } from "@/lib/db";
+import { OPP_STATUSES, deleteOpportunities, insertOpportunities, listOpportunityKeys, setOpportunitiesStatus, type OppStatus } from "@/lib/db";
 import { MAX_CSV_BYTES, parseCsv, planImport } from "@/lib/opportunities/import";
 
 // «Importar CSV» del panel (protegido por el middleware de /admin): mismas reglas que scripts/import-opportunities.mjs.
@@ -40,4 +40,20 @@ export async function importOpportunitiesAction(_prev: ImportState, form: FormDa
   revalidatePath("/admin/leads");
   revalidatePath("/admin");
   return { ok: true, applied: true, inserted: plan.insert.length, ...summary };
+}
+
+// Acciones en bloque de la tabla de oportunidades (selección múltiple).
+export async function deleteOpportunitiesAction(ids: string[]): Promise<{ ok: boolean; message?: string }> {
+  if (!Array.isArray(ids) || ids.length === 0) return { ok: false, message: "No hay nada seleccionado." };
+  const r = await deleteOpportunities(ids.map(String));
+  revalidatePath("/admin/leads");
+  return r.ok ? { ok: true } : { ok: false, message: `No se pudo borrar (${r.message ?? r.reason}).` };
+}
+
+export async function setOpportunitiesStatusAction(ids: string[], status: string): Promise<{ ok: boolean; message?: string }> {
+  if (!Array.isArray(ids) || ids.length === 0) return { ok: false, message: "No hay nada seleccionado." };
+  if (!OPP_STATUSES.includes(status as OppStatus)) return { ok: false, message: "Estado no válido." };
+  const r = await setOpportunitiesStatus(ids.map(String), status as OppStatus);
+  revalidatePath("/admin/leads");
+  return r.ok ? { ok: true } : { ok: false, message: `No se pudo actualizar (${r.message ?? r.reason}).` };
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LEAD_STATUSES, OPP_STATUSES, dbConfigured, listLeads, listOpportunities } from "@/lib/db";
 import RowEditor from "../RowEditor";
 import ImportOpportunities from "./ImportOpportunities";
+import OpportunitiesTable from "./OpportunitiesTable";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Leads", robots: { index: false, follow: false } };
@@ -141,59 +142,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         {oppRows.length === 0 ? (
           <p className="mt-4 text-sm text-muted">Todavía no hay oportunidades registradas.</p>
         ) : (
-          <div className="mt-4 overflow-x-auto rounded-2xl border border-white/10">
-            <table className="w-full text-sm">
-              <thead className="bg-white/[0.04] text-left text-xs uppercase tracking-wider text-muted">
-                <tr>
-                  <th className="p-3">Puntos</th>
-                  <th className="p-3">Empresa</th>
-                  <th className="p-3">Problema y evidencia</th>
-                  <th className="p-3">Servicio</th>
-                  <th className="p-3">Seguimiento</th>
-                </tr>
-              </thead>
-              <tbody>
-                {oppRows.map((o) => (
-                  <tr key={o.id} className="border-t border-white/[0.07] align-top">
-                    <td className="p-3">
-                      <p className="font-display text-xl font-bold">{o.score}</p>
-                      <p className="text-xs text-muted">{o.priority}</p>
-                    </td>
-                    <td className="p-3">
-                      <p className="font-semibold">{o.company}</p>
-                      <p className="text-xs text-muted">
-                        {o.sector} · {o.locality}
-                      </p>
-                      {o.website ? (
-                        <a className="text-xs text-cyan-300 underline break-all" href={o.website} target="_blank" rel="noopener noreferrer nofollow">
-                          {o.website}
-                        </a>
-                      ) : (
-                        <p className="text-xs text-amber-200">Sin web</p>
-                      )}
-                      <p className="text-xs text-muted">Investigada: {o.researched_at}</p>
-                    </td>
-                    <td className="p-3 max-w-md">
-                      <p>{o.problem}</p>
-                      <p className="mt-1 text-xs text-muted">
-                        <span className={o.evidence_type === "hecho" ? "text-emerald-300" : "text-amber-200"}>{o.evidence_type}</span> · {o.evidence}
-                      </p>
-                      <a className="text-xs text-cyan-300 underline break-all" href={o.source_url} target="_blank" rel="noopener noreferrer nofollow">
-                        fuente
-                      </a>
-                    </td>
-                    <td className="p-3">
-                      <p>{o.recommended_service}</p>
-                      {o.next_step && <p className="mt-1 text-xs text-muted">Siguiente: {o.next_step}</p>}
-                    </td>
-                    <td className="p-3">
-                      <RowEditor kind="opportunities" id={o.id} status={o.status} notes={o.notes} options={OPP_STATUSES} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <OpportunitiesTable rows={oppRows} statuses={OPP_STATUSES} />
         )}
       </section>
     </main>

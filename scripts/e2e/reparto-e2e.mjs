@@ -265,6 +265,34 @@ try {
     await page.getByText(/Importadas 0 oportunidades nuevas/).waitFor({ timeout: 20000 });
     check("importar el MISMO archivo otra vez no duplica nada", (await count()) === afterFirst, await page.getByTestId("import-result").innerText());
     await page.screenshot({ path: path.join(outDir, "oportunidades.png"), fullPage: false });
+
+    // Tabla: paginado, búsqueda, filtros y borrado múltiple.
+    await page.goto(`${BASE}/admin/leads`);
+    const total = afterFirst;
+    const rowsShown = () => page.getByTestId("opp-row").count();
+    check("la tabla enseña 15 por página por defecto", (await rowsShown()) === Math.min(15, total));
+    await page.getByTestId("opps-size").selectOption("10");
+    check("se puede cambiar a 10 por página", (await rowsShown()) === Math.min(10, total));
+    if (total > 10) {
+      await page.getByTestId("opps-next").click();
+      check("«Siguiente» pasa a la página 2", (await page.getByTestId("opps-page").inputValue()) === "2" && /^11–/.test(await page.getByTestId("opps-count").innerText()));
+    }
+    const firstName = (await q("select company from opportunities order by score desc limit 1")).rows[0].company;
+    await page.getByTestId("opps-search").fill(firstName.slice(0, 12));
+    check("la búsqueda filtra al instante", (await rowsShown()) >= 1 && (await rowsShown()) < Math.min(10, total) + 1 && (await page.getByTestId("opp-row").first().innerText()).includes(firstName.slice(0, 12)));
+    const phone = (await q("select next_step from opportunities where next_step like 'Tel.%' limit 1")).rows[0]?.next_step?.match(/Tel\. ([\d ]+)/)?.[1]?.replace(/\s/g, "");
+    if (phone) {
+      await page.getByTestId("opps-search").fill(phone);
+      check("se encuentra por teléfono aunque se escriba sin espacios", (await rowsShown()) >= 1);
+    }
+    await page.getByTestId("opps-search").fill("");
+    await page.getByTestId("opps-select-page").check();
+    await page.screenshot({ path: path.join(outDir, "oportunidades-tabla.png"), fullPage: false });
+    const n = await rowsShown();
+    await page.getByTestId("opps-bulk-delete").click();
+    await page.getByTestId("opps-bulk-confirm").click();
+    await page.getByText(`${n} eliminada(s).`).waitFor({ timeout: 15000 });
+    check(`borrar en bloque elimina las ${n} seleccionadas de la base de datos`, (await count()) === total - n);
   }
 
   check("sin errores de JavaScript en las páginas", errors.length === 0, errors.join(" | "));
