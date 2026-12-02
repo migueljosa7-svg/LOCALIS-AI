@@ -135,6 +135,8 @@ export function toInsert(r: CsvRow, today: string): OpportunityInsert {
 export interface ImportPlan {
   errors: string[];
   insert: OpportunityInsert[];
+  /** número de fila del CSV de cada elemento de `insert` (mismo orden), para explicar los fallos */
+  lines: number[];
   /** ya estaban en el panel (se saltan) */
   existing: string[];
   /** repetidas dentro del propio archivo (se importa solo la primera) */
@@ -144,19 +146,22 @@ export interface ImportPlan {
 /** Decide qué se importa. `existing` = pares empresa/localidad que ya hay en la base de datos. */
 export function planImport(rows: CsvRow[], existing: { company: string; locality: string }[], today = new Date().toISOString().slice(0, 10)): ImportPlan {
   const errors = rows.length > MAX_ROWS ? [`El archivo tiene ${rows.length} filas; el máximo por tanda es ${MAX_ROWS}.`] : rows.flatMap((r, i) => validateRow(r, i + 2));
-  if (errors.length) return { errors, insert: [], existing: [], repeated: [] };
+  if (errors.length) return { errors, insert: [], lines: [], existing: [], repeated: [] };
   const inDb = new Set(existing.map((e) => dedupeKey(e.company, e.locality)));
   const seen = new Set<string>();
-  const plan: ImportPlan = { errors: [], insert: [], existing: [], repeated: [] };
-  for (const r of rows) {
+  const plan: ImportPlan = { errors: [], insert: [], lines: [], existing: [], repeated: [] };
+  const picked: { row: OpportunityInsert; line: number }[] = [];
+  for (const [i, r] of rows.entries()) {
     const key = dedupeKey(r.company, r.locality);
     if (inDb.has(key)) plan.existing.push(r.company);
     else if (seen.has(key)) plan.repeated.push(r.company);
     else {
       seen.add(key);
-      plan.insert.push(toInsert(r, today));
+      picked.push({ row: toInsert(r, today), line: i + 2 });
     }
   }
-  plan.insert.sort((a, b) => b.score - a.score);
+  picked.sort((a, b) => b.row.score - a.row.score);
+  plan.insert = picked.map((p) => p.row);
+  plan.lines = picked.map((p) => p.line);
   return plan;
 }

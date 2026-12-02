@@ -2,10 +2,18 @@
 
 import { useActionState, useState } from "react";
 import { importOpportunitiesAction, type ImportState } from "./actions";
+import { describeClientError } from "./clientErrors";
 
 // Subir un CSV del Lead Engine: primero «Comprobar» (no guarda nada) y luego «Importar». Nunca duplica.
 export default function ImportOpportunities() {
-  const [state, action, pending] = useActionState<ImportState, FormData>(importOpportunitiesAction, {});
+  // El envoltorio captura lo que falle en el navegador (p. ej. página desactualizada tras un despliegue): nunca la pantalla de error.
+  const [state, action, pending] = useActionState<ImportState, FormData>(async (prev, fd) => {
+    try {
+      return await importOpportunitiesAction(prev, fd);
+    } catch (e) {
+      return { ok: false, ...describeClientError(e) };
+    }
+  }, {});
   const [name, setName] = useState("");
   return (
     <form action={action} className="mt-4 space-y-3 rounded-2xl border border-cyan-500/25 bg-cyan-500/[0.04] p-4" data-testid="import-opps">
@@ -24,9 +32,14 @@ export default function ImportOpportunities() {
         </button>
       </div>
       {state.message && (
-        <p role="alert" className="text-sm text-red-200">
-          {state.message}
-        </p>
+        <div role="alert" className={"flex flex-wrap items-center gap-3 text-sm " + (state.ok ? "text-amber-100" : "text-red-200")} data-testid="import-message">
+          <p>{state.message}</p>
+          {state.stale && (
+            <button type="button" onClick={() => window.location.reload()} className="min-h-[40px] rounded-lg bg-white/10 px-3 font-semibold text-foreground">
+              Recargar la página
+            </button>
+          )}
+        </div>
       )}
       {state.errors && (
         <ul className="list-disc pl-5 text-xs text-red-200">
@@ -44,8 +57,8 @@ export default function ImportOpportunities() {
           </p>
           {!state.applied && !!state.preview?.length && (
             <ul className="mt-2 space-y-0.5 text-xs text-emerald-100/80">
-              {state.preview.map((p) => (
-                <li key={p.company}>
+              {state.preview.map((p, i) => (
+                <li key={i}>
                   {p.score} · {p.priority} · {p.company} — {p.problem}
                 </li>
               ))}

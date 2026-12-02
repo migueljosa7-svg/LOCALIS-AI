@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Search, Trash2, X } from "lucide-react";
 import type { OpportunityRow } from "@/lib/db";
 import RowEditor from "../RowEditor";
 import { deleteOpportunitiesAction, setOpportunitiesStatusAction } from "./actions";
+import { describeClientError } from "./clientErrors";
 
 // Tabla de oportunidades: búsqueda instantánea, filtros por tipo de problema, paginado, selección múltiple y acciones en bloque.
 type Kind = "todos" | "caida" | "movil" | "facebook" | "sinweb" | "otros";
@@ -31,6 +32,8 @@ const STATUS_LABEL: Record<string, string> = { investigada: "Investigada", audit
 export default function OpportunitiesTable({ rows: initial, statuses }: { rows: OpportunityRow[]; statuses: readonly string[] }) {
   const router = useRouter();
   const [rows, setRows] = useState(initial);
+  // Tras importar una tanda, el servidor manda la lista nueva: la tabla la recoge sin recargar.
+  useEffect(() => setRows(initial), [initial]);
   const [q, setQ] = useState("");
   const [kind, setKind] = useState<Kind>("todos");
   const [status, setStatus] = useState("");
@@ -92,7 +95,7 @@ export default function OpportunitiesTable({ rows: initial, statuses }: { rows: 
 
   function remove(ids: string[]) {
     start(async () => {
-      const r = await deleteOpportunitiesAction(ids);
+      const r = await deleteOpportunitiesAction(ids).catch((e) => ({ ok: false, message: describeClientError(e).message }));
       if (r.ok) {
         setRows((all) => all.filter((x) => !ids.includes(x.id)));
         setSel((s) => new Set([...s].filter((id) => !ids.includes(id))));
@@ -106,7 +109,7 @@ export default function OpportunitiesTable({ rows: initial, statuses }: { rows: 
   function mark(st: string) {
     const ids = [...sel];
     start(async () => {
-      const r = await setOpportunitiesStatusAction(ids, st);
+      const r = await setOpportunitiesStatusAction(ids, st).catch((e) => ({ ok: false, message: describeClientError(e).message }));
       if (r.ok) {
         setRows((all) => all.map((x) => (ids.includes(x.id) ? { ...x, status: st as OpportunityRow["status"] } : x)));
         setSel(new Set());
