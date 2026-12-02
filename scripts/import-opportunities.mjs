@@ -21,7 +21,9 @@ const NO = new Set(["no", "false", "0"]);
 export function score(row) {
   let s = 0;
   const lacks = (k) => NO.has(String(row[k] ?? "").trim().toLowerCase());
-  if (!row.website) s += 40; // sin web: necesidad clara
+  // Sin web, web caída o en construcción, o solo redes sociales / blog gratuito: necesidad clara.
+  const noRealWeb = !row.website || /facebook\.com|instagram\.com|blogspot\.|wordpress\.com|negocio\.site|wixsite/i.test(row.website) || /no funciona|en construcci[oó]n|sin contenido|solo tiene/i.test(row.problem ?? "");
+  if (noRealWeb) s += 40;
   else {
     if (lacks("mobile_ok")) s += 25; // web que no se adapta al móvil
     if (lacks("https")) s += 10; // web sin candado
