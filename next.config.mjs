@@ -20,6 +20,8 @@ const nextConfig = {
   experimental: {
     // Importa solo los iconos usados de lucide-react (tree-shaking agresivo).
     optimizePackageImports: ["lucide-react", "framer-motion"],
+    // «Importar CSV» de oportunidades en el panel: tandas de hasta ~3 MB.
+    serverActions: { bodySizeLimit: "4mb" },
   },
   async redirects() {
     return [{ source: "/dashboard", destination: "/plataforma", permanent: true }];

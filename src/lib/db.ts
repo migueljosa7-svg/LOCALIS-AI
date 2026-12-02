@@ -174,7 +174,25 @@ export async function updateLead(id: string, patch: { status?: LeadStatus; notes
 
 // ── Oportunidades (Lead Engine) ──────────────────────────────────
 export async function listOpportunities(): Promise<Result<OpportunityRow[]>> {
-  return rest<OpportunityRow[]>("opportunities?select=*&order=score.desc,researched_at.desc&limit=500");
+  return rest<OpportunityRow[]>("opportunities?select=*&order=score.desc,researched_at.desc&limit=3000");
+}
+
+/** Solo empresa y localidad de todas las oportunidades (para no duplicar al importar). */
+export async function listOpportunityKeys(): Promise<Result<{ company: string; locality: string }[]>> {
+  return rest<{ company: string; locality: string }[]>("opportunities?select=company,locality&limit=20000");
+}
+
+/** Inserta oportunidades nuevas. Si alguna ya existiera (misma empresa y localidad), la base de datos la ignora. */
+export async function insertOpportunities(rows: object[]): Promise<Result<null>> {
+  for (let i = 0; i < rows.length; i += 200) {
+    const r = await rest<null>("opportunities?on_conflict=company,locality", {
+      method: "POST",
+      prefer: "resolution=ignore-duplicates,return=minimal",
+      body: JSON.stringify(rows.slice(i, i + 200)),
+    });
+    if (!r.ok) return r;
+  }
+  return { ok: true, data: null };
 }
 
 export async function updateOpportunity(id: string, patch: { status?: OppStatus; notes?: string; next_step?: string }): Promise<Result<OpportunityRow[]>> {

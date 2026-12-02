@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LEAD_STATUSES, OPP_STATUSES, dbConfigured, listLeads, listOpportunities } from "@/lib/db";
 import RowEditor from "../RowEditor";
+import ImportOpportunities from "./ImportOpportunities";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Leads", robots: { index: false, follow: false } };
@@ -135,8 +136,8 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
           Oportunidades investigadas ({oppRows.length})
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Cargadas con <code>scripts/import-opportunities.mjs</code>. «Hecho» = comprobado en la fuente; «hipótesis» = pendiente de verificar.
-        </p>
+          Cargadas con el botón de abajo o con <code>scripts/import-opportunities.mjs</code>. «Hecho» = comprobado en la fuente; «hipótesis» = pendiente de verificar.</p>
+        <ImportOpportunities />
         {oppRows.length === 0 ? (
           <p className="mt-4 text-sm text-muted">Todavía no hay oportunidades registradas.</p>
         ) : (

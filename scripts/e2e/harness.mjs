@@ -105,7 +105,7 @@ export async function startSupabase(root) {
       const splitTop = (str) => { const out = []; let depth = 0, cur = ""; for (const ch of str) { if (ch === "(") depth++; if (ch === ")") depth--; if (ch === "," && depth === 0) { out.push(cur); cur = ""; } else cur += ch; } if (cur) out.push(cur); return out; };
       for (const [k, v] of url.searchParams) {
         if (k === "select") continue;
-        if (k === "on_conflict") { if (!ident.test(v)) throw new Error("on_conflict"); onConflict = v; continue; }
+        if (k === "on_conflict") { if (!v.split(",").every((c) => ident.test(c))) throw new Error("on_conflict"); onConflict = v; continue; }
         if (k === "or") {
           const parts = splitTop(v.replace(/^\(|\)$/g, "")).map((part) => { const i = part.indexOf("."); return cond(part.slice(0, i), part.slice(i + 1)); });
           where.push(`(${parts.join(" or ")})`);
@@ -127,15 +127,22 @@ export async function startSupabase(root) {
         await db.query(`DELETE FROM public.${target}${w}`, params);
         return send(204, undefined);
       }
-      const data = body ? JSON.parse(body) : {};
+      const parsed = body ? JSON.parse(body) : {};
+      const data = Array.isArray(parsed) ? (parsed[0] ?? {}) : parsed;
       const cols = Object.keys(data);
       if (cols.some((c) => !t[c])) throw new Error("columna");
       const ret = (req.headers.prefer ?? "").includes("return=representation");
       if (req.method === "POST") {
-        const ps = cols.map((c) => val(data[c], t[c]));
-        const upsert = onConflict && (req.headers.prefer ?? "").includes("merge-duplicates") ? ` on conflict (${onConflict}) do update set ${cols.filter((c) => c !== onConflict).map((c) => `${c} = excluded.${c}`).join(",")}` : "";
-        const r = await db.query(`insert into public.${target} (${cols.join(",")}) values (${cols.map((c, i) => `$${i + 1}::${cast(t[c])}`).join(",")})${upsert} returning *`, ps);
-        return send(201, ret ? r.rows : undefined);
+        const prefer = req.headers.prefer ?? "";
+        const conflictCols = onConflict.split(",").filter((c) => ident.test(c));
+        const upsert = !conflictCols.length ? "" : prefer.includes("merge-duplicates") ? ` on conflict (${conflictCols.join(",")}) do update set ${cols.filter((c) => !conflictCols.includes(c)).map((c) => `${c} = excluded.${c}`).join(",")}` : prefer.includes("ignore-duplicates") ? ` on conflict (${conflictCols.join(",")}) do nothing` : "";
+        const out = [];
+        for (const item of Array.isArray(parsed) ? parsed : [parsed]) {
+          const ps = cols.map((c) => val(item[c], t[c]));
+          const r = await db.query(`insert into public.${target} (${cols.join(",")}) values (${cols.map((c, i) => `$${i + 1}::${cast(t[c])}`).join(",")})${upsert} returning *`, ps);
+          out.push(...r.rows);
+        }
+        return send(201, ret ? out : undefined);
       }
       if (req.method === "PATCH") {
         const ps = cols.map((c) => val(data[c], t[c]));

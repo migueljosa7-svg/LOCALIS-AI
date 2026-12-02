@@ -230,6 +230,43 @@ try {
   await adm.goto(`${BASE}/admin/configuracion`);
   check("Configuración explica cómo conectar Anthropic", await adm.getByTestId("ia-config").isVisible());
 
+  // ── 8. Importar oportunidades desde el panel, dos veces: no duplica ──
+  console.log("\n[oportunidades] importar CSV");
+  {
+    // Con E2E_OPPS_CSV se prueba un archivo real (p. ej. la tanda privada); si no, uno ficticio de 3 filas (una repetida).
+    let csvPath = process.env.E2E_OPPS_CSV;
+    if (!csvPath) {
+      csvPath = path.join(outDir, "opps-prueba.csv");
+      const H = "company;locality;sector;website;source_url;problem;evidence;evidence_type;recommended_service;next_step;researched_at;mobile_ok;https;has_contact_cta;google_rating;google_reviews";
+      const R = (c, w, p) => `${c};Zaragoza;Comercio;${w};https://ejemplo.org/ficha;${p};Comprobado el 2026-12-01;hecho;Web Pro;Tel. 976 000 000;2026-12-01;;;;;`;
+      fs.writeFileSync(csvPath, [H, R("Tienda Ficticia Uno", "http://uno.invalid", "La web no funciona"), R("Tienda Ficticia Dos", "https://www.facebook.com/dos", "Solo tiene página de Facebook o Instagram, sin web propia"), R("TIENDA FICTICIA UNO", "", "No consta web propia")].join("\n"));
+    }
+    const lines = fs.readFileSync(csvPath, "utf8").trim().split("\n").length - 1;
+    const page = await admin.newPage();
+    page.on("pageerror", (e) => errors.push(`oportunidades: ${e.message}`));
+    const count = async () => Number((await q("select count(*)::int as n from opportunities")).rows[0].n);
+    const before = await count();
+    await page.goto(`${BASE}/admin/leads`);
+    const box = page.getByTestId("import-opps");
+    await box.locator("#opps-file").setInputFiles(csvPath);
+    await box.getByRole("button", { name: /Comprobar/ }).click();
+    await page.getByTestId("import-result").waitFor({ timeout: 20000 });
+    check("«Comprobar» no guarda nada", (await count()) === before && /Se importarían/.test(await page.getByTestId("import-result").innerText()));
+    await box.locator("#opps-file").setInputFiles(csvPath);
+    await page.getByTestId("import-apply").click();
+    await page.getByText(/Importadas \d+ oportunidades nuevas/).waitFor({ timeout: 20000 });
+    const afterFirst = await count();
+    check(`la primera importación guarda las ${afterFirst - before} empresas distintas del archivo (${lines} filas)`, afterFirst > before);
+    await page.goto(`${BASE}/admin/leads`);
+    const listed = await page.locator("#opps-h").innerText();
+    check("las oportunidades aparecen en el panel", listed.includes(`(${afterFirst})`), listed);
+    await page.locator("#opps-file").setInputFiles(csvPath);
+    await page.getByTestId("import-apply").click();
+    await page.getByText(/Importadas 0 oportunidades nuevas/).waitFor({ timeout: 20000 });
+    check("importar el MISMO archivo otra vez no duplica nada", (await count()) === afterFirst, await page.getByTestId("import-result").innerText());
+    await page.screenshot({ path: path.join(outDir, "oportunidades.png"), fullPage: false });
+  }
+
   check("sin errores de JavaScript en las páginas", errors.length === 0, errors.join(" | "));
 } catch (e) {
   check("la prueba se ejecutó sin excepciones", false, String(e?.stack ?? e));
